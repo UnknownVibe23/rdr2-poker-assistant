@@ -108,3 +108,31 @@
 - Alternatives: exact overlapping-out counting; silent empty results.
 - Decided-by: coding-agent
 - Status: Accepted in PR #2
+
+### D-15: UI interaction model
+- Context: the page needs one predictable way to enter cards and table state while playing.
+- Decision: 7-slot auto-assign (hole first, then board), remove by clicking the slot or the card, assist gated on board sizes {0,3,4,5}, recompute debounced 200ms with 10k iterations and a fresh random seed per compute, New Hand clears cards and pot but keeps preset/opponents/stack.
+- Alternatives: explicit slot targeting; instant recompute on every click.
+- Decided-by: planner
+- Status: Proposed in PR #3
+
+### D-16: Location presets are community-sourced approximations
+- Context: real in-game blinds/buy-ins per location are approximations until verified in-game.
+- Decision: presets are camp/flatneck/valentine BB 4-5¢, saintdenis BB 10¢, buy-ins $2.50/$5, flagged in the UI as adjustable defaults; pot/toCall/stack are always manual and are the source of truth; preset values may be corrected by a later tuning card after in-game verification.
+- Alternatives: hard-code verified values only; omit presets.
+- Decided-by: planner
+- Status: Proposed in PR #3
+
+### D-17: UI works in integer cents internally
+- Context: money strings from the user are decimal dollars, but the engine rounds to whole chips (D-13).
+- Decision: the UI works in integer cents internally (pot, toCall, stack, bigBlind, sizes); parseMoney/formatMoney convert at the boundary; display always formats as $X.XX; this makes D-13's whole-chip rounding exact.
+- Alternatives: floats throughout; string cents everywhere.
+- Decided-by: planner
+- Status: Proposed in PR #3
+
+### D-18: default preset and layout specifics
+- Context: the card fixed the design tokens but not the initial selection or spacing details.
+- Decision: the page opens on the Camp preset with stack initialized to its buy-in; layout uses a single 900px column with 14px page gutters, 52x64px slots, a 13-column picker grid with a suit-glyph gutter column, 8px panel gaps, and the portrait media query tightening listed in styles.css; formatAdvice takes { boardCount, toCall } alongside the assist() result because the street and call size are not part of the engine result.
+- Alternatives: Saint Denis default; two-column desktop layout.
+- Decided-by: coding-agent
+- Status: Proposed in PR #3

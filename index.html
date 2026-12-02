@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RDR2 Poker Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="src/ui.js"></script>
+</head>
+<body>
+
+<header class="chapter">
+  <div class="over">Red Dead Redemption 2 &middot; Texas Hold'em</div>
+  <h1>Poker Assistant</h1>
+  <div class="sub">Click your cards as they appear &mdash; the math rides along</div>
+  <div class="rule"></div>
+</header>
+
+<main>
+
+  <section class="card interactive" id="hand-panel">
+    <div class="inner">
+      <h2>Your Hand</h2>
+      <div class="slots-row">
+        <div class="slot" id="hole-0" data-kind="hole" data-index="0" title="Hole card 1"></div>
+        <div class="slot" id="hole-1" data-kind="hole" data-index="1" title="Hole card 2"></div>
+        <div class="slot" id="board-0" data-kind="board" data-index="0" title="Flop 1"></div>
+        <div class="slot" id="board-1" data-kind="board" data-index="1" title="Flop 2"></div>
+        <div class="slot" id="board-2" data-kind="board" data-index="2" title="Flop 3"></div>
+        <div class="slot" id="board-3" data-kind="board" data-index="3" title="Turn"></div>
+        <div class="slot" id="board-4" data-kind="board" data-index="4" title="River"></div>
+        <div class="street-label" id="street"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card interactive" id="picker-panel">
+    <div class="inner">
+      <h2>Card Picker</h2>
+      <div class="picker" id="picker">
+        <div class="suit-row" data-suit="s"><span class="suit-label suit-s">&#9824;</span></div>
+        <div class="suit-row" data-suit="h"><span class="suit-label suit-h">&#9829;</span></div>
+        <div class="suit-row" data-suit="d"><span class="suit-label suit-d">&#9830;</span></div>
+        <div class="suit-row" data-suit="c"><span class="suit-label suit-c">&#9827;</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card interactive" id="table-panel">
+    <div class="inner">
+      <h2>Table</h2>
+      <div class="table-row">
+        <span class="field-label">Opponents</span>
+        <div class="opp-buttons" id="opponents">
+          <button type="button" data-opp="1">1</button>
+          <button type="button" data-opp="2">2</button>
+          <button type="button" data-opp="3">3</button>
+          <button type="button" data-opp="4">4</button>
+        </div>
+      </div>
+      <div class="table-row">
+        <label class="field-label" for="location">Location</label>
+        <select id="location"></select>
+      </div>
+      <div class="note">Preset blinds and buy-ins are defaults &mdash; adjust to match your table</div>
+      <div class="table-row">
+        <label class="field-label" for="pot">Pot</label>
+        <input id="pot" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="table-row">
+        <label class="field-label" for="to-call">To Call</label>
+        <input id="to-call" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="table-row">
+        <label class="field-label" for="stack">Your Stack</label>
+        <input id="stack" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="advice-panel">
+    <div class="inner">
+      <h2>Advice</h2>
+      <div id="adv-empty" class="adv-empty">Pick your two hole cards to begin.</div>
+      <div id="adv-body" hidden>
+        <div class="adv-head">
+          <span id="adv-street" class="adv-street"></span>
+          <span id="adv-hand" class="adv-hand"></span>
+        </div>
+        <div id="adv-draws" class="adv-draws"></div>
+        <div id="adv-equity" class="adv-equity"></div>
+        <div id="adv-line" class="adv-line"></div>
+        <div id="adv-pot" class="adv-line"></div>
+        <div class="adv-action-row">
+          <span id="adv-action" class="action-badge"></span>
+          <span id="adv-size" class="adv-size"></span>
+        </div>
+        <div id="adv-reason" class="adv-reason"></div>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" id="new-hand" class="new-hand">New Hand</button>
+
+</main>
+
+<footer class="note footer-note">Offline odds for RDR2's Texas Hold'em. Advice assumes NPCs that call and never bluff (they do). No game files are read.</footer>
+
+</body>
+</html>
