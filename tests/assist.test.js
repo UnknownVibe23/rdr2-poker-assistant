@@ -61,3 +61,24 @@ test('assist accepts comma-separated ids and validates hole count', () => {
   assert.strictEqual(result.recommendation.action, 'check');
   assert.throws(() => assist({ holeIds: 'As', boardIds: '', opponents: 1, pot: 10, toCall: 0, bigBlind: 10, stack: 100 }), RangeError);
 });
+
+test('mode changes the recommendation for identical inputs', () => {
+  const args = {
+    holeIds: 'As Ks',
+    boardIds: 'Qs Js Ts',
+    opponents: 2,
+    pot: 200,
+    toCall: 20,
+    bigBlind: 10,
+    stack: 500,
+    iterations: 2000,
+    seed: 7,
+  };
+  const normal = assist(args);
+  const rdr2 = assist({ ...args, mode: 'rdr2' });
+  assert.strictEqual(normal.recommendation.action, 'raise');
+  assert.strictEqual(normal.recommendation.size, 60);
+  assert.strictEqual(rdr2.recommendation.action, 'raise');
+  assert.strictEqual(rdr2.recommendation.size, 300);
+  assert.notStrictEqual(rdr2.recommendation.reason, normal.recommendation.reason);
+});

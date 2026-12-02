@@ -72,39 +72,109 @@
 - Decision: all source and test files are pure ES modules; package.json sets "type": "module"; zero npm dependencies ever; modules stay browser-loadable without a build step.
 - Alternatives: CommonJS; bundled single file; npm test tooling.
 - Decided-by: planner
-- Status: Proposed in PR #2
+- Status: Accepted in PR #2
 
 ### D-10: v1 recommendation thresholds
 - Context: the advice engine needs fixed, reviewable cutoffs before any playtesting data exists.
 - Decision: value bands 0.65/0.45 when no bet faces us (bet 0.75/0.5 of pot, min 2 big blinds, capped at stack); facing a bet, fold below pot odds, call within pot odds + 0.10, raise 3x (min double the current bet) above that; toCall >= stack is an all-in call iff equity >= pot odds. Tuning only via later cards.
 - Alternatives: continuous sizing curve; bluff lines (rejected by D-03).
 - Decided-by: planner
-- Status: Proposed in PR #2
+- Status: Accepted in PR #2
 
 ### D-11: equity = win + tie/2 approximation
 - Context: multiway tie pots split more than two ways, so counting each tie as half a win is optimistic.
 - Decision: v1 uses equity = win + tie/2; acceptable at this scale, revisit only via a later card.
 - Alternatives: exact split-pot equity per tie coalition.
 - Decided-by: planner
-- Status: Proposed in PR #2
+- Status: Accepted in PR #2
 
 ### D-12: delivery shape = multi-file static site on Pages
 - Context: browsers block ES module imports over file://, so the engine modules must be served over HTTPS.
 - Decision: the Pages site is a small multi-file static app (index.html plus src/*.js ES modules served over HTTPS, never file://); this relaxes D-01's "one self-contained page" wording by reference; a single-file offline variant only on explicit human request. No build step, no backend, no framework.
 - Alternatives: single inlined file (kept as fallback only).
 - Decided-by: planner
-- Status: Proposed in PR #2
+- Status: Accepted in PR #2
 
 ### D-13: recommendation sizes rounded to whole chips
 - Context: chip counts are integers in RDR2; fractional bet sizes are not actionable.
 - Decision: bet/raise sizes are Math.round'ed to whole chips, then clamped to [2 * bigBlind (or 2 * toCall for raises), stack]; hitting the stack cap marks allIn.
 - Alternatives: floor; keep fractional sizes.
 - Decided-by: coding-agent
-- Status: Proposed in PR #2
+- Status: Accepted in PR #2
 
 ### D-14: draw edge cases and evaluator strictness
 - Context: the card left several draw/evaluator edge cases open.
 - Decision: ace counts as rank 1 for straight draws (A-2-3-4 is a gutshot, 2-3-4-5 is open-ended); a made straight or made flush suppresses the corresponding draw; overlapping windows are listed per raw 4-of-5 pattern (v1, board-pair interactions out of scope); findDraws accepts a 5-card board and returns [] but throws RangeError for other invalid sizes; bestHand throws RangeError outside 5-7 cards.
 - Alternatives: exact overlapping-out counting; silent empty results.
 - Decided-by: coding-agent
-- Status: Proposed in PR #2
+- Status: Accepted in PR #2
+
+### D-15: UI interaction model
+- Context: the page needs one predictable way to enter cards and table state while playing.
+- Decision: 7-slot auto-assign (hole first, then board), remove by clicking the slot or the card, assist gated on board sizes {0,3,4,5}, recompute debounced 200ms with 10k iterations and a fresh random seed per compute, New Hand clears cards and pot but keeps preset/opponents/stack.
+- Alternatives: explicit slot targeting; instant recompute on every click.
+- Decided-by: planner
+- Status: Proposed in PR #3
+
+### D-16: Location presets are community-sourced approximations
+- Context: real in-game blinds/buy-ins per location are approximations until verified in-game.
+- Decision: presets are camp/flatneck/valentine BB 4-5¢, saintdenis BB 10¢, buy-ins $2.50/$5, flagged in the UI as adjustable defaults; pot/toCall/stack are always manual and are the source of truth; preset values may be corrected by a later tuning card after in-game verification.
+- Alternatives: hard-code verified values only; omit presets.
+- Decided-by: planner
+- Status: Proposed in PR #3
+
+### D-17: UI works in integer cents internally
+- Context: money strings from the user are decimal dollars, but the engine rounds to whole chips (D-13).
+- Decision: the UI works in integer cents internally (pot, toCall, stack, bigBlind, sizes); parseMoney/formatMoney convert at the boundary; display always formats as $X.XX; this makes D-13's whole-chip rounding exact.
+- Alternatives: floats throughout; string cents everywhere.
+- Decided-by: planner
+- Status: Proposed in PR #3
+
+### D-18: default preset and layout specifics
+- Context: the card fixed the design tokens but not the initial selection or spacing details.
+- Decision: the page opens on the Camp preset with stack initialized to its buy-in; layout uses a single 900px column with 14px page gutters, 52x64px slots, a 13-column picker grid with a suit-glyph gutter column, 8px panel gaps, and the portrait media query tightening listed in styles.css; formatAdvice takes { boardCount, toCall } alongside the assist() result because the street and call size are not part of the engine result.
+- Alternatives: Saint Denis default; two-column desktop layout.
+- Decided-by: coding-agent
+- Status: Proposed in PR #3
+
+### D-19: Real-poker math first; NPC mode deferred
+- Context: D-03 tuned recommendations to RDR2 NPC behavior; the human ruled during the PA-03 smoke test that the tool should advise from real poker math first, without NPC assumptions.
+- Decision: recommendations come purely from equity, pot odds and the D-10 thresholds (kept as generic v1 values); NPC-behavior notes are removed from the advice. An optional RDR2 NPC mode toggle may be added by a later card.
+- Alternatives: keep the NPC-tuned default; add the toggle now.
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
+
+### D-20: RDR2 NPC mode toggle (provisional v1)
+- Context: human ruling during PA-03: advice defaults to real poker math; an explicit toggle adds NPC-adapted advice. Community sources agree NPCs call big bets, rarely bluff, and their raises signal strength, but per-NPC variance exists.
+- Decision: 'normal' mode = pure math (D-10 values); 'rdr2' mode = bet pot at 0.65 equity, raise 1.5x pot at 0.80 equity, NPC behavior notes in reasons, fold discipline vs NPC raises. Values are provisional v1, tunable by later cards.
+- Alternatives: no toggle; per-NPC modeling (out of scope v1).
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
+
+### D-21: Card artwork = Vector Playing Cards (LGPL 3.0)
+- Context: human ruling during PA-03: real deck faces wanted; self-made CSS cards replaced by a classic open-source deck.
+- Decision: use Vector Playing Cards by Chris Aguilar, LGPL 3.0, unmodified; attribution in the page footer, README and assets/cards/LICENSE-cards.txt. Internal card ids keep 'T' for ten; display and input accept '10'. Panel hover highlight removed (cards/buttons keep hover states).
+- Alternatives: Kenney CC0 pack (pixel art, wrong style); keep self-made CSS cards.
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
+
+### D-22: card sizing fills the row
+- Context: human feedback at the PA-03 final look: picker cards too small, empty margin at the right of the grid; hand name not prominent enough.
+- Decision: picker = suit gutter + 13 equal columns, cards width 100% with aspect-ratio 5/7; slots match picker card size; Advice panel shows 'Your hand: <name>' as a Rye headline. Portrait query adjusted accordingly.
+- Alternatives: fixed larger cards (breaks at other widths).
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
+
+### D-24: Advice panel is action-first; slot guidance + chips
+- Context: human ruling at final look (manager design review): at a real table the recommendation must be the first thing the eye finds; card entry and street info should be glanceable.
+- Decision: Advice panel order = action badge+size, then hand name, draws, big gold equity %, W/T/L CSS bar, pot odds, reason text; next empty slot gets a soft gold pulse; street labels render as gold chips; prefers-reduced-motion disables the pulse.
+- Alternatives: keep information-first order; add pot quick-buttons and panel textures (deferred to PA-04 era).
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
+
+### D-23: suit gutter removed from the picker
+- Context: the suit glyph row labels predate the real deck faces; with real card art every card shows its own suit, so the left gutter symbols are redundant (human feedback at final look).
+- Decision: picker grid is 13 equal columns with no label gutter; suit-label markup and styles removed.
+- Alternatives: keep smaller or dimmer labels.
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3

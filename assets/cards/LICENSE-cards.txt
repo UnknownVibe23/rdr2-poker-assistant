@@ -1,0 +1,22 @@
+Card artwork license and attribution
+====================================
+
+The 52 face SVGs in this directory (As.svg ... 2c.svg) are from:
+
+    Vector Playing Cards 3.2
+    Copyright 2011, 2019 - Chris Aguilar - conjurenation@gmail.com
+    https://totalnonsense.com/open-source-vector-playing-cards/
+    Licensed under: LGPL 3.0 - https://www.gnu.org/licenses/lgpl-3.0.html
+
+The files are unmodified copies of the open-source deck mirrored at
+https://github.com/lemehmet/playing-cards (color-happy set).
+
+back.svg is an original card back created for this project; it is not
+part of the Vector Playing Cards artwork and is not covered by the
+LGPL notice above.
+
+LGPL 3.0 notice: this library is free software; you can redistribute it
+and/or modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation, version 3 of the
+License. The full license text is available at
+https://www.gnu.org/licenses/lgpl-3.0.html

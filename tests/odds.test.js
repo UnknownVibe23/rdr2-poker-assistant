@@ -32,7 +32,6 @@ test('raise when equity 0.7 >= pot odds + 0.10: size 3x toCall = 60', () => {
   assert.strictEqual(r.allIn, false);
   assert.ok(r.size >= 2 * 20, 'min-raise rule: at least double the current bet');
   assert.match(r.reason, /raise\./);
-  assert.match(r.reason, /NPCs rarely fold/);
 });
 
 test('check when no bet to us and equity 0.3 < 0.45', () => {
@@ -86,4 +85,48 @@ test('bet capped at stack becomes all-in', () => {
 test('validation: non-positive bigBlind or bad equity throws', () => {
   assert.throws(() => recommend({ ...base, bigBlind: 0 }), RangeError);
   assert.throws(() => recommend({ ...base, equity: 1.5 }), RangeError);
+});
+
+test('rdr2 mode: 0.65+ equity bets a full pot instead of 0.75', () => {
+  const args = { pot: 200, toCall: 0, bigBlind: 10, stack: 1000, equity: 0.7 };
+  const normal = recommend(args);
+  const rdr2 = recommend({ ...args, mode: 'rdr2' });
+  assert.strictEqual(normal.action, 'bet');
+  assert.strictEqual(normal.size, 150);
+  assert.strictEqual(rdr2.action, 'bet');
+  assert.strictEqual(rdr2.size, 200);
+  assert.match(rdr2.reason, /NPCs call big bets with worse hands\./);
+  assert.ok(!normal.reason.includes('NPC'));
+});
+
+test('rdr2 mode: equity >= 0.80 facing a bet raises to 1.5x pot, capped at stack', () => {
+  const args = { pot: 200, toCall: 20, bigBlind: 10, stack: 1000, equity: 0.85 };
+  const normal = recommend(args);
+  const rdr2 = recommend({ ...args, mode: 'rdr2' });
+  assert.strictEqual(normal.size, 60);
+  assert.strictEqual(rdr2.action, 'raise');
+  assert.strictEqual(rdr2.size, 300);
+  assert.match(rdr2.reason, /NPCs call big bets with worse hands\./);
+  const capped = recommend({ ...args, mode: 'rdr2', stack: 100 });
+  assert.strictEqual(capped.size, 100);
+  assert.strictEqual(capped.allIn, true);
+});
+
+test('rdr2 mode: fold facing a bet notes NPC raises mean strength, normal mode does not', () => {
+  const args = { pot: 100, toCall: 40, bigBlind: 10, stack: 500, equity: 0.1 };
+  const rdr2 = recommend({ ...args, mode: 'rdr2' });
+  const normal = recommend(args);
+  assert.strictEqual(rdr2.action, 'fold');
+  assert.match(rdr2.reason, /NPC raises mean real strength\./);
+  assert.strictEqual(normal.action, 'fold');
+  assert.ok(!normal.reason.includes('NPC'));
+});
+
+test('rdr2 mode: all-in call notes NPCs rarely fold with a hand; unknown mode throws', () => {
+  const args = { pot: 200, toCall: 100, bigBlind: 10, stack: 100, equity: 0.9 };
+  const rdr2 = recommend({ ...args, mode: 'rdr2' });
+  assert.strictEqual(rdr2.action, 'call');
+  assert.strictEqual(rdr2.allIn, true);
+  assert.match(rdr2.reason, /NPCs rarely fold with a hand\./);
+  assert.throws(() => recommend({ ...args, mode: 'chaos' }), RangeError);
 });
