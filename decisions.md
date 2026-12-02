@@ -136,3 +136,10 @@
 - Alternatives: Saint Denis default; two-column desktop layout.
 - Decided-by: coding-agent
 - Status: Proposed in PR #3
+
+### D-19: Real-poker math first; NPC mode deferred
+- Context: D-03 tuned recommendations to RDR2 NPC behavior; the human ruled during the PA-03 smoke test that the tool should advise from real poker math first, without NPC assumptions.
+- Decision: recommendations come purely from equity, pot odds and the D-10 thresholds (kept as generic v1 values); NPC-behavior notes are removed from the advice. An optional RDR2 NPC mode toggle may be added by a later card.
+- Alternatives: keep the NPC-tuned default; add the toggle now.
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3

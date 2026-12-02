@@ -32,7 +32,6 @@ test('raise when equity 0.7 >= pot odds + 0.10: size 3x toCall = 60', () => {
   assert.strictEqual(r.allIn, false);
   assert.ok(r.size >= 2 * 20, 'min-raise rule: at least double the current bet');
   assert.match(r.reason, /raise\./);
-  assert.match(r.reason, /NPCs rarely fold/);
 });
 
 test('check when no bet to us and equity 0.3 < 0.45', () => {

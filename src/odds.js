@@ -13,8 +13,6 @@ function reason(equity, required, action, extra = '') {
   return `Equity ${pct(equity)}% vs ${pct(required)}% needed: ${action}.${extra}`;
 }
 
-const NPC_NOTE = ' NPCs rarely fold, raise big with strong hands.';
-
 export function recommend({ equity, toCall, pot, bigBlind, stack }) {
   if (!(bigBlind > 0)) {
     throw new RangeError('bigBlind must be positive');
@@ -44,7 +42,7 @@ export function recommend({ equity, toCall, pot, bigBlind, stack }) {
 
   if (toCall >= stack) {
     if (equity >= p) {
-      return { action: 'call', allIn: true, size: null, reason: reason(equity, p, 'call', NPC_NOTE) };
+      return { action: 'call', allIn: true, size: null, reason: reason(equity, p, 'call') };
     }
     return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold') };
   }
@@ -57,5 +55,5 @@ export function recommend({ equity, toCall, pot, bigBlind, stack }) {
   }
   const size = Math.min(Math.max(2 * toCall, Math.round(3 * toCall)), stack);
   const allIn = size >= stack;
-  return { action: 'raise', allIn, size, reason: reason(equity, p, 'raise', NPC_NOTE) };
+  return { action: 'raise', allIn, size, reason: reason(equity, p, 'raise') };
 }

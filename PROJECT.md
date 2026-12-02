@@ -2,7 +2,7 @@
 
 Interactive poker odds assistant for Red Dead Redemption 2's Texas
 Hold'em minigame: clickable card input, Monte Carlo win odds, pot odds,
-NPC-tuned fold/check/call/raise advice, session log. Single static
+math-driven fold/check/call/raise advice, session log. Single static
 HTML/CSS/JS file deployed on GitHub Pages, used on a portrait second
 monitor while playing.
 
