@@ -69,6 +69,16 @@ function wireOpponents() {
   }
 }
 
+function wireModeToggle() {
+  for (const btn of $('mode-toggle').querySelectorAll('button')) {
+    btn.addEventListener('click', () => {
+      state = setMode(state, btn.dataset.mode);
+      render();
+      scheduleCompute();
+    });
+  }
+}
+
 const MONEY_FIELDS = [
   { id: 'pot', key: 'pot' },
   { id: 'to-call', key: 'toCall' },
@@ -151,6 +161,9 @@ function renderTable() {
   for (const btn of $('opponents').querySelectorAll('button')) {
     btn.classList.toggle('active', Number(btn.dataset.opp) === state.opponents);
   }
+  for (const btn of $('mode-toggle').querySelectorAll('button')) {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  }
   if ($('location').value !== state.presetId) {
     $('location').value = state.presetId;
   }
@@ -220,6 +233,7 @@ function compute() {
     stack: state.stack,
     iterations: 10000,
     seed: Math.floor(Math.random() * 4294967295),
+    mode: state.mode,
   });
   renderAdvice(formatAdvice(lastResult, { boardCount: state.board.length, toCall: state.toCall }));
 }
@@ -227,6 +241,7 @@ function compute() {
 buildPicker();
 buildLocationSelect();
 wireOpponents();
+wireModeToggle();
 wireMoneyInputs();
 wireSlots();
 syncMoneyInputs();

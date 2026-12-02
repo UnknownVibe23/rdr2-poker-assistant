@@ -143,3 +143,10 @@
 - Alternatives: keep the NPC-tuned default; add the toggle now.
 - Decided-by: planner (human ruling, 2026-12-02)
 - Status: Proposed in PR #3
+
+### D-20: RDR2 NPC mode toggle (provisional v1)
+- Context: human ruling during PA-03: advice defaults to real poker math; an explicit toggle adds NPC-adapted advice. Community sources agree NPCs call big bets, rarely bluff, and their raises signal strength, but per-NPC variance exists.
+- Decision: 'normal' mode = pure math (D-10 values); 'rdr2' mode = bet pot at 0.65 equity, raise 1.5x pot at 0.80 equity, NPC behavior notes in reasons, fold discipline vs NPC raises. Values are provisional v1, tunable by later cards.
+- Alternatives: no toggle; per-NPC modeling (out of scope v1).
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3

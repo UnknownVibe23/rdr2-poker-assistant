@@ -4,7 +4,7 @@ import { findDraws } from './draws.js';
 import { simulateEquity } from './equity.js';
 import { potOdds, recommend } from './odds.js';
 
-export function assist({ holeIds, boardIds = '', opponents, pot, toCall, bigBlind, stack, iterations = 20000, seed = 42 }) {
+export function assist({ holeIds, boardIds = '', opponents, pot, toCall, bigBlind, stack, iterations = 20000, seed = 42, mode = 'normal' }) {
   const hole = parseCards(holeIds);
   if (hole.length !== 2) {
     throw new RangeError('holeIds must parse to exactly 2 cards');
@@ -18,7 +18,7 @@ export function assist({ holeIds, boardIds = '', opponents, pot, toCall, bigBlin
   const draws = findDraws(hole, board);
   const equity = simulateEquity({ hole, board, opponents, iterations, seed });
   const potOddsFraction = potOdds(toCall, pot);
-  const recommendation = recommend({ equity: equity.equity, toCall, pot, bigBlind, stack });
+  const recommendation = recommend({ equity: equity.equity, toCall, pot, bigBlind, stack, mode });
 
   return { hand, draws, equity, potOddsFraction, recommendation };
 }

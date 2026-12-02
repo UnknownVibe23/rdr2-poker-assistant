@@ -13,7 +13,11 @@ function reason(equity, required, action, extra = '') {
   return `Equity ${pct(equity)}% vs ${pct(required)}% needed: ${action}.${extra}`;
 }
 
-export function recommend({ equity, toCall, pot, bigBlind, stack }) {
+const RDR2_BET_NOTE = ' NPCs call big bets with worse hands.';
+const RDR2_FOLD_NOTE = ' NPC raises mean real strength.';
+const RDR2_ALLIN_CALL_NOTE = ' NPCs rarely fold with a hand.';
+
+export function recommend({ equity, toCall, pot, bigBlind, stack, mode = 'normal' }) {
   if (!(bigBlind > 0)) {
     throw new RangeError('bigBlind must be positive');
   }
@@ -23,14 +27,19 @@ export function recommend({ equity, toCall, pot, bigBlind, stack }) {
   if (toCall < 0 || pot < 0 || stack <= 0) {
     throw new RangeError('toCall, pot must be non-negative and stack positive');
   }
+  if (mode !== 'normal' && mode !== 'rdr2') {
+    throw new RangeError(`mode must be 'normal' or 'rdr2', got ${String(mode)}`);
+  }
 
   const p = potOdds(toCall, pot);
+  const rdr2 = mode === 'rdr2';
 
   if (toCall <= 0) {
     if (equity >= 0.65) {
-      const size = Math.min(Math.max(2 * bigBlind, Math.round(0.75 * pot)), stack);
+      const frac = rdr2 ? 1.0 : 0.75;
+      const size = Math.min(Math.max(2 * bigBlind, Math.round(frac * pot)), stack);
       const allIn = size >= stack;
-      return { action: 'bet', allIn, size, reason: reason(equity, p, 'bet') };
+      return { action: 'bet', allIn, size, reason: reason(equity, p, 'bet', rdr2 ? RDR2_BET_NOTE : '') };
     }
     if (equity >= 0.45) {
       const size = Math.min(Math.max(2 * bigBlind, Math.round(0.5 * pot)), stack);
@@ -42,18 +51,20 @@ export function recommend({ equity, toCall, pot, bigBlind, stack }) {
 
   if (toCall >= stack) {
     if (equity >= p) {
-      return { action: 'call', allIn: true, size: null, reason: reason(equity, p, 'call') };
+      return { action: 'call', allIn: true, size: null, reason: reason(equity, p, 'call', rdr2 ? RDR2_ALLIN_CALL_NOTE : '') };
     }
-    return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold') };
+    return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold', rdr2 ? RDR2_FOLD_NOTE : '') };
   }
 
   if (equity < p) {
-    return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold') };
+    return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold', rdr2 ? RDR2_FOLD_NOTE : '') };
   }
   if (equity < p + 0.1) {
     return { action: 'call', allIn: false, size: null, reason: reason(equity, p, 'call') };
   }
-  const size = Math.min(Math.max(2 * toCall, Math.round(3 * toCall)), stack);
+  const size = rdr2 && equity >= 0.80
+    ? Math.min(Math.max(3 * toCall, Math.round(1.5 * pot)), stack)
+    : Math.min(Math.max(2 * toCall, Math.round(3 * toCall)), stack);
   const allIn = size >= stack;
-  return { action: 'raise', allIn, size, reason: reason(equity, p, 'raise') };
+  return { action: 'raise', allIn, size, reason: reason(equity, p, 'raise', rdr2 ? RDR2_BET_NOTE : '') };
 }

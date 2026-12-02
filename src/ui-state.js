@@ -27,7 +27,15 @@ export function createState(presetId) {
     toCall: 0,
     stack: preset.buyIn,
     bigBlind: preset.bigBlind,
+    mode: 'normal',
   };
+}
+
+export function setMode(state, mode) {
+  if (mode !== 'normal' && mode !== 'rdr2') {
+    throw new RangeError(`mode must be 'normal' or 'rdr2', got ${String(mode)}`);
+  }
+  return { ...state, mode };
 }
 
 export function toggleCard(state, cardId) {

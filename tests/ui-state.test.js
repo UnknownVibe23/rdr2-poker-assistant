@@ -13,6 +13,7 @@ import {
   canCompute,
   formatAdvice,
   cardMarkup,
+  setMode,
 } from '../src/ui-state.js';
 import { assist } from '../src/assist.js';
 import { parseCard } from '../src/cards.js';
@@ -34,6 +35,7 @@ test('createState builds a fresh table from a preset', () => {
     toCall: 0,
     stack: 250,
     bigBlind: 5,
+    mode: 'normal',
   });
 });
 
@@ -191,6 +193,20 @@ test('formatAdvice renders every field from a seeded assist() result', () => {
   assert.strictEqual(advice.action, 'raise');
   assert.strictEqual(advice.sizeText, 'Raise to $0.60');
   assert.strictEqual(advice.reasonText, result.recommendation.reason);
+});
+
+test('setMode switches mode and rejects unknown modes; newHand/applyPreset keep it', () => {
+  let s = createState('camp');
+  assert.strictEqual(s.mode, 'normal');
+  s = setMode(s, 'rdr2');
+  assert.strictEqual(s.mode, 'rdr2');
+  assert.throws(() => setMode(s, 'chaos'), RangeError);
+  s = newHand(s);
+  assert.strictEqual(s.mode, 'rdr2');
+  s = applyPreset(s, 'valentine');
+  assert.strictEqual(s.mode, 'rdr2');
+  s = setMode(s, 'normal');
+  assert.strictEqual(s.mode, 'normal');
 });
 
 test('cardMarkup renders corner indices and center pip with rank and suit glyph', () => {
