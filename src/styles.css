@@ -137,7 +137,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
+  width: 88px;
   min-width: 0;
   height: auto;
   aspect-ratio: 5 / 7;
@@ -162,12 +162,21 @@ main {
   transform: translateY(-2px);
 }
 
+.slot[data-kind='hole'] {
+  border: 1px solid rgba(201, 162, 39, .55);
+}
+
+.slot[data-kind='board'][data-index='0'] {
+  margin-left: 14px;
+}
+
 .slot img {
   width: 100%;
   height: 100%;
   border-radius: 5px;
   display: block;
   pointer-events: none;
+  transform: rotate(180deg);
 }
 
 .street-label, .adv-street {
@@ -241,6 +250,7 @@ main {
   border-radius: 5px;
   display: block;
   pointer-events: none;
+  transform: rotate(180deg);
 }
 
 .picker button:not(.selected):hover:not(:disabled) {
@@ -316,6 +326,102 @@ select:focus, input[type='text']:focus {
 input.invalid {
   border: 1px solid #a31621;
   outline: 1px solid #a31621;
+}
+
+/* ---------- kbd-style quick buttons ---------- */
+
+.kbd-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  background: #0c0806;
+  border: 1px solid #6b5636;
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  font-family: 'EB Garamond', serif;
+  font-weight: 600;
+  color: #f0e6d2;
+  cursor: pointer;
+}
+
+.kbd-btn:hover:not(:disabled) {
+  border-color: #c9a227;
+  color: #c9a227;
+}
+
+.kbd-btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* ---------- session log ---------- */
+
+.log-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.log-net {
+  font-family: 'Rye', serif;
+  font-size: 1rem;
+  letter-spacing: 1px;
+}
+
+.log-net.pos {
+  color: #c9a227;
+}
+
+.log-net.neg {
+  color: #a31621;
+}
+
+.move-row, .resolve-row {
+  margin-top: 10px;
+}
+
+.move-row input {
+  width: 90px;
+}
+
+#resolve-won {
+  border-color: #c9a227;
+}
+
+#resolve-lost {
+  border-color: #a31621;
+}
+
+.log-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 4px 0 8px;
+}
+
+.log-row {
+  font-family: 'EB Garamond', serif;
+  font-size: .92rem;
+  color: #e9dfc9;
+  padding: 4px 2px;
+  border-bottom: 1px solid #33241a;
+}
+
+.log-row:last-child {
+  border-bottom: none;
+}
+
+.log-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-note {
+  margin: 8px 0 0;
+  font-style: italic;
+  font-size: .85rem;
+  color: #a08c6d;
 }
 
 /* ---------- advice ---------- */

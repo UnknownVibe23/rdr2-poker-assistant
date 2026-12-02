@@ -1,6 +1,14 @@
 import { assist } from './assist.js';
 import { parseCard } from './cards.js';
 import {
+  createTracker,
+  startSession,
+  startHand,
+  resolveHand,
+  sessionNet,
+  historyText,
+} from './tracker.js';
+import {
   PRESETS,
   createState,
   toggleCard,
@@ -8,6 +16,9 @@ import {
   applyPreset,
   newHand,
   setMode,
+  addChips,
+  chipsCall,
+  chipsBet,
   cardMarkup,
   parseMoney,
   formatMoney,
@@ -17,6 +28,44 @@ import {
 
 let state = createState('camp');
 let lastResult = null;
+
+const TRACKER_KEY = 'rdr2-poker-tracker-v1';
+
+function isValidTracker(value) {
+  return Boolean(value) && typeof value === 'object'
+    && Array.isArray(value.history)
+    && value.history.every((e) => e && typeof e === 'object'
+      && Number.isInteger(e.id)
+      && typeof e.outcome === 'string'
+      && Number.isSafeInteger(e.net))
+    && (value.sessionStart === null || typeof value.sessionStart === 'number')
+    && (value.handStart === null || typeof value.handStart === 'number');
+}
+
+function freshTracker() {
+  return startSession(createTracker(), state.stack);
+}
+
+function loadTracker() {
+  try {
+    const raw = localStorage.getItem(TRACKER_KEY);
+    if (!raw) return freshTracker();
+    const parsed = JSON.parse(raw);
+    return isValidTracker(parsed) ? parsed : freshTracker();
+  } catch {
+    return freshTracker();
+  }
+}
+
+let tracker = loadTracker();
+
+function saveTracker() {
+  try {
+    localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker));
+  } catch {
+    // storage full or unavailable; the in-memory tracker still works
+  }
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -53,6 +102,8 @@ function buildLocationSelect() {
   select.value = state.presetId;
   select.addEventListener('change', () => {
     state = applyPreset(state, select.value);
+    tracker = startSession(tracker, state.stack);
+    saveTracker();
     syncMoneyInputs();
     render();
     scheduleCompute();
@@ -213,10 +264,53 @@ function renderAdvice(advice) {
   $('adv-reason').textContent = advice.reasonText;
 }
 
+function renderMove() {
+  const callBtn = $('move-call');
+  if (state.toCall > 0 && state.toCall <= state.stack) {
+    callBtn.disabled = false;
+    callBtn.textContent = `Call ${formatMoney(state.toCall)}`;
+  } else {
+    callBtn.disabled = true;
+    callBtn.textContent = state.toCall > state.stack ? 'All-In' : 'Call';
+  }
+  const rec = lastResult ? lastResult.recommendation : null;
+  $('move-bet').textContent = rec && rec.action === 'raise' ? 'Raise' : rec && rec.action === 'bet' ? 'Bet' : 'Bet/Raise';
+  let amount = null;
+  try {
+    amount = parseMoney($('move-amount').value);
+  } catch {
+    amount = null;
+  }
+  $('move-bet').disabled = amount === null || amount <= 0 || amount > state.stack;
+  $('resolve-row').hidden = state.hole.length === 0;
+}
+
+function renderTracker() {
+  const net = sessionNet(tracker, state.stack);
+  const netLine = $('session-net-line');
+  const hands = tracker.history.length;
+  netLine.textContent = `Session net: ${net >= 0 ? '+' : ''}${formatMoney(net)} · ${hands} hand${hands === 1 ? '' : 's'}`;
+  netLine.classList.toggle('pos', net >= 0);
+  netLine.classList.toggle('neg', net < 0);
+  const list = $('history-list');
+  list.innerHTML = '';
+  const text = historyText(tracker);
+  if (text) {
+    for (const line of text.split('\n')) {
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      row.textContent = line;
+      list.appendChild(row);
+    }
+  }
+}
+
 function render() {
   renderSlots();
   renderPicker();
   renderTable();
+  renderMove();
+  renderTracker();
 }
 
 let computeTimer = null;
@@ -230,6 +324,7 @@ function compute() {
   if (!canCompute(state)) {
     lastResult = null;
     renderAdviceIdle();
+    renderMove();
     return;
   }
   lastResult = assist({
@@ -245,6 +340,20 @@ function compute() {
     mode: state.mode,
   });
   renderAdvice(formatAdvice(lastResult, { boardCount: state.board.length, toCall: state.toCall }));
+  if (lastResult.recommendation.size != null) {
+    $('move-amount').value = formatMoney(lastResult.recommendation.size);
+    $('move-amount').classList.remove('invalid');
+  }
+  renderMove();
+}
+
+function doNewHand() {
+  state = newHand(state);
+  tracker = startHand(tracker, state.stack);
+  saveTracker();
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
 }
 
 buildPicker();
@@ -255,11 +364,91 @@ wireMoneyInputs();
 wireSlots();
 syncMoneyInputs();
 
-$('new-hand').addEventListener('click', () => {
-  state = newHand(state);
+$('new-hand').addEventListener('click', doNewHand);
+
+$('to-call-sb').addEventListener('click', () => {
+  state = { ...state, toCall: Math.round(state.bigBlind / 2) };
   syncMoneyInputs();
   render();
   scheduleCompute();
+});
+
+$('to-call-bb').addEventListener('click', () => {
+  state = { ...state, toCall: state.bigBlind };
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('pot-sbbb').addEventListener('click', () => {
+  state = addChips(state, Math.round(state.bigBlind * 1.5));
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('move-fold').addEventListener('click', () => {
+  tracker = resolveHand(tracker, 'folded', state.stack);
+  saveTracker();
+  doNewHand();
+});
+
+$('move-check').addEventListener('click', () => {
+  render();
+  scheduleCompute();
+});
+
+$('move-call').addEventListener('click', () => {
+  try {
+    state = chipsCall(state);
+  } catch {
+    return;
+  }
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('move-bet').addEventListener('click', () => {
+  let amount;
+  try {
+    amount = parseMoney($('move-amount').value);
+  } catch {
+    $('move-amount').classList.add('invalid');
+    return;
+  }
+  try {
+    state = chipsBet(state, amount);
+  } catch {
+    $('move-amount').classList.add('invalid');
+    return;
+  }
+  $('move-amount').classList.remove('invalid');
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('move-amount').addEventListener('input', renderMove);
+
+$('resolve-won').addEventListener('click', () => {
+  state = { ...state, stack: state.stack + state.pot, pot: 0, toCall: 0 };
+  tracker = resolveHand(tracker, 'won', state.stack);
+  saveTracker();
+  doNewHand();
+});
+
+$('resolve-lost').addEventListener('click', () => {
+  tracker = resolveHand(tracker, 'lost', state.stack);
+  saveTracker();
+  doNewHand();
+});
+
+$('new-session').addEventListener('click', () => {
+  if (!window.confirm('Start a new session?')) return;
+  tracker = startSession(tracker, state.stack);
+  saveTracker();
+  render();
 });
 
 render();

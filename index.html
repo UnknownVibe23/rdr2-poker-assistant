@@ -77,10 +77,13 @@
       <div class="table-row">
         <label class="field-label" for="pot">Pot</label>
         <input id="pot" type="text" inputmode="decimal" autocomplete="off">
+        <button type="button" id="pot-sbbb" class="kbd-btn" title="Add small blind + big blind to the pot">+SB+BB</button>
       </div>
       <div class="table-row">
         <label class="field-label" for="to-call">To Call</label>
         <input id="to-call" type="text" inputmode="decimal" autocomplete="off">
+        <button type="button" id="to-call-sb" class="kbd-btn" title="Set To Call to the small blind">SB</button>
+        <button type="button" id="to-call-bb" class="kbd-btn" title="Set To Call to the big blind">BB</button>
       </div>
       <div class="table-row">
         <label class="field-label" for="stack">Your Stack</label>
@@ -109,6 +112,31 @@
         <div id="adv-pot" class="adv-line"></div>
         <div id="adv-reason" class="adv-reason"></div>
       </div>
+      <div class="opp-buttons move-row" id="your-move">
+        <button type="button" id="move-fold">Fold</button>
+        <button type="button" id="move-check">Check</button>
+        <button type="button" id="move-call">Call</button>
+        <input id="move-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="$0.00">
+        <button type="button" id="move-bet">Bet/Raise</button>
+      </div>
+      <div class="opp-buttons resolve-row" id="resolve-row" hidden>
+        <button type="button" id="resolve-won">Won Hand</button>
+        <button type="button" id="resolve-lost">Folded / Lost</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="session-panel">
+    <div class="inner">
+      <h2>Session</h2>
+      <div class="log-top">
+        <span id="session-net-line" class="log-net">Session net: +$0.00 · 0 hands</span>
+      </div>
+      <div id="history-list" class="log-list"></div>
+      <div class="log-actions">
+        <button type="button" id="new-session" class="kbd-btn">New Session</button>
+      </div>
+      <div class="log-note">Chip tracker stays in your browser.</div>
     </div>
   </section>
 
@@ -116,7 +144,7 @@
 
 </main>
 
-<footer class="note footer-note">Offline Texas Hold'em odds: equity, pot odds and bet-sizing advice from Monte Carlo simulation. No game files are read. Card art: Vector Playing Cards by Chris Aguilar (LGPL 3.0).</footer>
+<footer class="note footer-note">Offline Texas Hold'em odds: equity, pot odds and bet-sizing advice from Monte Carlo simulation. No game files are read. Card art: Vector Playing Cards by Chris Aguilar (LGPL 3.0). Chip tracker stays in your browser.</footer>
 
 </body>
 </html>

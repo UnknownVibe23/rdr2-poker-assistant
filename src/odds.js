@@ -13,6 +13,8 @@ function reason(equity, required, action, extra = '') {
   return `Equity ${pct(equity)}% vs ${pct(required)}% needed: ${action}.${extra}`;
 }
 
+const FOLD_MARGIN = 0.05;
+
 const RDR2_BET_NOTE = ' NPCs call big bets with worse hands.';
 const RDR2_FOLD_NOTE = ' NPC raises mean real strength.';
 const RDR2_ALLIN_CALL_NOTE = ' NPCs rarely fold with a hand.';
@@ -50,13 +52,13 @@ export function recommend({ equity, toCall, pot, bigBlind, stack, mode = 'normal
   }
 
   if (toCall >= stack) {
-    if (equity >= p) {
+    if (equity >= p + FOLD_MARGIN) {
       return { action: 'call', allIn: true, size: null, reason: reason(equity, p, 'call', rdr2 ? RDR2_ALLIN_CALL_NOTE : '') };
     }
     return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold', rdr2 ? RDR2_FOLD_NOTE : '') };
   }
 
-  if (equity < p) {
+  if (equity < p + FOLD_MARGIN) {
     return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold', rdr2 ? RDR2_FOLD_NOTE : '') };
   }
   if (equity < p + 0.1) {

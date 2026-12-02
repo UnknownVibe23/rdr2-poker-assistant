@@ -14,6 +14,9 @@ import {
   formatAdvice,
   cardMarkup,
   setMode,
+  addChips,
+  chipsCall,
+  chipsBet,
 } from '../src/ui-state.js';
 import { assist } from '../src/assist.js';
 import { parseCard } from '../src/cards.js';
@@ -239,14 +242,66 @@ test('formatAdvice renders pre-flop check and call variants', () => {
     boardIds: '2c 7h Js',
     opponents: 2,
     pot: 100,
-    toCall: 40,
+    toCall: 30,
     bigBlind: 10,
     stack: 500,
     iterations: 2000,
     seed: 1,
   });
-  const callAdvice = formatAdvice(facingBet, { boardCount: 3, toCall: 40 });
+  const callAdvice = formatAdvice(facingBet, { boardCount: 3, toCall: 30 });
   assert.strictEqual(callAdvice.action, 'call');
-  assert.strictEqual(callAdvice.sizeText, 'Call $0.40');
+  assert.strictEqual(callAdvice.sizeText, 'Call $0.30');
   assert.strictEqual(callAdvice.drawsText, 'Gutshot (4 outs)');
+});
+
+test('addChips adds a non-negative safe integer to the pot without mutating state', () => {
+  const s = { ...createState('camp'), pot: 100 };
+  const next = addChips(s, 40);
+  assert.strictEqual(next.pot, 140);
+  assert.strictEqual(s.pot, 100);
+  assert.strictEqual(addChips(s, 0).pot, 100);
+  const other = { ...next, toCall: 8 };
+  assert.strictEqual(addChips(other, 5).toCall, 8);
+});
+
+test('addChips rejects negatives, fractions and unsafe integers with RangeError', () => {
+  const s = createState('camp');
+  for (const bad of [-1, -100, 1.5, '40', NaN, Infinity, 2 ** 53, null, undefined]) {
+    assert.throws(() => addChips(s, bad), RangeError, `expected RangeError for ${String(bad)}`);
+  }
+});
+
+test('chipsCall moves toCall from stack into the pot and clears toCall', () => {
+  const s = { ...createState('camp'), stack: 250, pot: 60, toCall: 40 };
+  const next = chipsCall(s);
+  assert.strictEqual(next.stack, 210);
+  assert.strictEqual(next.pot, 100);
+  assert.strictEqual(next.toCall, 0);
+  assert.strictEqual(s.stack, 250, 'input state not mutated');
+  assert.strictEqual(chipsCall({ ...s, toCall: 0 }).pot, 60);
+});
+
+test('chipsCall rejects negative or over-stack toCall with RangeError', () => {
+  const s = { ...createState('camp'), stack: 100, toCall: 40 };
+  assert.throws(() => chipsCall({ ...s, toCall: -1 }), RangeError);
+  assert.throws(() => chipsCall({ ...s, toCall: 101 }), RangeError);
+  assert.throws(() => chipsCall({ ...s, toCall: 1.5 }), RangeError);
+  assert.doesNotThrow(() => chipsCall({ ...s, toCall: 100 }));
+});
+
+test('chipsBet moves a positive amount from stack into the pot', () => {
+  const s = { ...createState('camp'), stack: 250, pot: 60 };
+  const next = chipsBet(s, 80);
+  assert.strictEqual(next.stack, 170);
+  assert.strictEqual(next.pot, 140);
+  assert.strictEqual(next.toCall, s.toCall, 'toCall untouched');
+  assert.strictEqual(s.pot, 60, 'input state not mutated');
+  assert.doesNotThrow(() => chipsBet(s, 250));
+});
+
+test('chipsBet rejects non-positive, fractional or over-stack amounts with RangeError', () => {
+  const s = { ...createState('camp'), stack: 100 };
+  for (const bad of [0, -5, 1.5, '80', NaN, Infinity, 101, 2 ** 53, null, undefined]) {
+    assert.throws(() => chipsBet(s, bad), RangeError, `expected RangeError for ${String(bad)}`);
+  }
 });
