@@ -127,6 +127,8 @@ function syncMoneyInputs() {
 }
 
 function renderSlots() {
+  const nextKind = state.hole.length < 2 ? 'hole' : 'board';
+  const nextIndex = nextKind === 'hole' ? state.hole.length : state.board.length;
   for (const slot of document.querySelectorAll('.slot')) {
     const list = slot.dataset.kind === 'hole' ? state.hole : state.board;
     const cardId = list[Number(slot.dataset.index)] ?? null;
@@ -142,6 +144,8 @@ function renderSlots() {
       slot.classList.remove('filled');
       slot.classList.remove('suit-s', 'suit-h', 'suit-d', 'suit-c');
     }
+    const isNext = !cardId && slot.dataset.kind === nextKind && Number(slot.dataset.index) === nextIndex;
+    slot.classList.toggle('next', isNext);
   }
   $('street').textContent = streetOf(state.board.length) ?? 'Mid-deal';
 }
@@ -189,6 +193,11 @@ function renderAdvice(advice) {
   $('adv-hand').textContent = `Your hand: ${advice.handName}`;
   $('adv-draws').textContent = advice.drawsText || 'No draws';
   $('adv-equity').textContent = lastResult ? `${Math.round(lastResult.equity.equity * 100)}%` : '';
+  if (lastResult) {
+    document.querySelector('.wtl-win').style.width = `${lastResult.equity.win * 100}%`;
+    document.querySelector('.wtl-tie').style.width = `${lastResult.equity.tie * 100}%`;
+    document.querySelector('.wtl-lose').style.width = `${lastResult.equity.lose * 100}%`;
+  }
   $('adv-line').textContent = advice.equityLine;
   $('adv-pot').textContent = advice.potOddsLine;
   const badge = $('adv-action');

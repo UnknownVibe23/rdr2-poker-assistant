@@ -164,3 +164,10 @@
 - Alternatives: fixed larger cards (breaks at other widths).
 - Decided-by: planner (human ruling, 2026-12-02)
 - Status: Proposed in PR #3
+
+### D-24: Advice panel is action-first; slot guidance + chips
+- Context: human ruling at final look (manager design review): at a real table the recommendation must be the first thing the eye finds; card entry and street info should be glanceable.
+- Decision: Advice panel order = action badge+size, then hand name, draws, big gold equity %, W/T/L CSS bar, pot odds, reason text; next empty slot gets a soft gold pulse; street labels render as gold chips; prefers-reduced-motion disables the pulse.
+- Alternatives: keep information-first order; add pot quick-buttons and panel textures (deferred to PA-04 era).
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
