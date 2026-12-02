@@ -129,6 +129,7 @@ main {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .slot {
@@ -136,8 +137,10 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 64px;
+  width: 56px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 5 / 7;
   padding: 0;
   background: #0c0806 url('../assets/cards/back.svg') center / cover no-repeat;
   border: 1px solid #5a1a1f;
@@ -185,7 +188,7 @@ main {
 
 .suit-row {
   display: grid;
-  grid-template-columns: 22px repeat(13, 44px);
+  grid-template-columns: auto repeat(13, 1fr);
   gap: 6px;
   align-items: center;
 }
@@ -196,8 +199,9 @@ main {
 }
 
 .picker button {
-  width: 44px;
-  height: 60px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 7;
   padding: 0;
   background: #efe3c8;
   border: 1px solid #241a12;
@@ -312,8 +316,10 @@ input.invalid {
 }
 
 .adv-hand {
-  font-weight: 600;
+  font-family: 'Rye', serif;
   font-size: 1.15rem;
+  color: #e9dfc9;
+  letter-spacing: 1px;
 }
 
 .adv-draws {

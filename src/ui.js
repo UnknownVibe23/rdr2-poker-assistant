@@ -186,7 +186,7 @@ function renderAdvice(advice) {
   $('adv-empty').hidden = true;
   $('adv-body').hidden = false;
   $('adv-street').textContent = advice.street ?? '';
-  $('adv-hand').textContent = advice.handName;
+  $('adv-hand').textContent = `Your hand: ${advice.handName}`;
   $('adv-draws').textContent = advice.drawsText || 'No draws';
   $('adv-equity').textContent = lastResult ? `${Math.round(lastResult.equity.equity * 100)}%` : '';
   $('adv-line').textContent = advice.equityLine;

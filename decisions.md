@@ -157,3 +157,10 @@
 - Alternatives: Kenney CC0 pack (pixel art, wrong style); keep self-made CSS cards.
 - Decided-by: planner (human ruling, 2026-12-02)
 - Status: Proposed in PR #3
+
+### D-22: card sizing fills the row
+- Context: human feedback at the PA-03 final look: picker cards too small, empty margin at the right of the grid; hand name not prominent enough.
+- Decision: picker = suit gutter + 13 equal columns, cards width 100% with aspect-ratio 5/7; slots match picker card size; Advice panel shows 'Your hand: <name>' as a Rye headline. Portrait query adjusted accordingly.
+- Alternatives: fixed larger cards (breaks at other widths).
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
