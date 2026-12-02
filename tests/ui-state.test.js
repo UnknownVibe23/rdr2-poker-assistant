@@ -209,14 +209,11 @@ test('setMode switches mode and rejects unknown modes; newHand/applyPreset keep 
   assert.strictEqual(s.mode, 'normal');
 });
 
-test('cardMarkup renders corner indices and center pip with rank and suit glyph', () => {
-  const spade = cardMarkup(parseCard('As'));
-  assert.ok(spade.includes('<span class="ix top">A<br>♠</span>'));
-  assert.ok(spade.includes('<span class="pip">♠</span>'));
-  assert.ok(spade.includes('<span class="ix bottom">A<br>♠</span>'));
-  assert.ok(cardMarkup(parseCard('Kh')).includes('♥'));
-  assert.ok(cardMarkup(parseCard('Td')).includes('♦'));
-  assert.ok(cardMarkup(parseCard('9c')).includes('<span class="ix top">9<br>♣</span>'));
+test('cardMarkup renders an img pointing at the card asset with a label alt', () => {
+  assert.strictEqual(cardMarkup(parseCard('As')), '<img src="assets/cards/As.svg" alt="A♠">');
+  assert.strictEqual(cardMarkup(parseCard('Kh')), '<img src="assets/cards/Kh.svg" alt="K♥">');
+  assert.strictEqual(cardMarkup(parseCard('Td')), '<img src="assets/cards/Td.svg" alt="10♦">');
+  assert.strictEqual(cardMarkup(parseCard('9c')), '<img src="assets/cards/9c.svg" alt="9♣">');
 });
 
 test('formatAdvice renders pre-flop check and call variants', () => {

@@ -19,7 +19,7 @@ const PAIR_NAMES = {
 const RANK_CHARS = { 14: 'A', 13: 'K', 12: 'Q', 11: 'J', 10: 'T' };
 
 function formatRank(rank) {
-  return RANK_CHARS[rank] ?? String(rank);
+  return rank === 10 ? '10' : (RANK_CHARS[rank] ?? String(rank));
 }
 
 function straightHighOf(rankSet) {

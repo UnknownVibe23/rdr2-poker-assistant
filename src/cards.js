@@ -4,6 +4,10 @@ const RANK_CHARS = { 14: 'A', 13: 'K', 12: 'Q', 11: 'J', 10: 'T' };
 const CHAR_RANKS = { A: 14, K: 13, Q: 12, J: 11, T: 10 };
 
 export function formatRank(rank) {
+  return rank === 10 ? '10' : (RANK_CHARS[rank] ?? String(rank));
+}
+
+function idRankChar(rank) {
   return RANK_CHARS[rank] ?? String(rank);
 }
 
@@ -11,18 +15,28 @@ export function makeDeck() {
   const deck = [];
   for (const suit of SUITS) {
     for (let rank = 2; rank <= 14; rank++) {
-      deck.push({ rank, suit, id: formatRank(rank) + suit });
+      deck.push({ rank, suit, id: idRankChar(rank) + suit });
     }
   }
   return deck;
 }
 
 export function parseCard(id) {
-  if (typeof id !== 'string' || id.length !== 2) {
+  if (typeof id !== 'string' || (id.length !== 2 && id.length !== 3)) {
     throw new TypeError(`invalid card id: ${String(id)}`);
   }
-  const rankChar = id[0];
-  const suit = id[1];
+  let rankChar;
+  let suit;
+  if (id.length === 3) {
+    if (id[0] !== '1' || id[1] !== '0') {
+      throw new TypeError(`invalid card id: ${String(id)}`);
+    }
+    rankChar = 'T';
+    suit = id[2];
+  } else {
+    rankChar = id[0];
+    suit = id[1];
+  }
   const rank = CHAR_RANKS[rankChar] ?? (rankChar >= '2' && rankChar <= '9' ? Number(rankChar) : 0);
   if (!rank || rank < 2 || rank > 14 || !SUITS.includes(suit)) {
     throw new TypeError(`invalid card id: ${String(id)}`);

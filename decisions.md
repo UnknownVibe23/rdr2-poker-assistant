@@ -150,3 +150,10 @@
 - Alternatives: no toggle; per-NPC modeling (out of scope v1).
 - Decided-by: planner (human ruling, 2026-12-02)
 - Status: Proposed in PR #3
+
+### D-21: Card artwork = Vector Playing Cards (LGPL 3.0)
+- Context: human ruling during PA-03: real deck faces wanted; self-made CSS cards replaced by a classic open-source deck.
+- Decision: use Vector Playing Cards by Chris Aguilar, LGPL 3.0, unmodified; attribution in the page footer, README and assets/cards/LICENSE-cards.txt. Internal card ids keep 'T' for ten; display and input accept '10'. Panel hover highlight removed (cards/buttons keep hover states).
+- Alternatives: Kenney CC0 pack (pixel art, wrong style); keep self-made CSS cards.
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3

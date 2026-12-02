@@ -1,11 +1,7 @@
-import { formatRank } from './cards.js';
-
-const SUIT_GLYPHS = { s: '♠', h: '♥', d: '♦', c: '♣' };
+import { cardLabel } from './cards.js';
 
 export function cardMarkup(card) {
-  const rank = formatRank(card.rank);
-  const glyph = SUIT_GLYPHS[card.suit] ?? '?';
-  return `<span class="ix top">${rank}<br>${glyph}</span><span class="pip">${glyph}</span><span class="ix bottom">${rank}<br>${glyph}</span>`;
+  return `<img src="assets/cards/${card.id}.svg" alt="${cardLabel(card)}">`;
 }
 
 export const PRESETS = {
