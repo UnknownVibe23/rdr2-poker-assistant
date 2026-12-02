@@ -1,6 +1,14 @@
 import { assist } from './assist.js';
 import { parseCard } from './cards.js';
 import {
+  createLog,
+  addEntry,
+  netTotal,
+  exportText,
+  clearLog,
+  formatEntryLine,
+} from './log.js';
+import {
   PRESETS,
   createState,
   toggleCard,
@@ -8,6 +16,7 @@ import {
   applyPreset,
   newHand,
   setMode,
+  addChips,
   cardMarkup,
   parseMoney,
   formatMoney,
@@ -17,6 +26,37 @@ import {
 
 let state = createState('camp');
 let lastResult = null;
+
+const LOG_KEY = 'rdr2-poker-log-v1';
+const ENTRY_FIELDS = ['ts', 'location', 'opponents', 'mode', 'holeIds', 'boardIds', 'street', 'adviceAction', 'adviceSize', 'outcome', 'netCents'];
+
+function isValidLog(value) {
+  return Boolean(value) && typeof value === 'object'
+    && Array.isArray(value.entries)
+    && typeof value.seq === 'number'
+    && value.entries.every((e) => e && typeof e === 'object' && ENTRY_FIELDS.every((f) => f in e));
+}
+
+function loadLog() {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    if (!raw) return createLog();
+    const parsed = JSON.parse(raw);
+    return isValidLog(parsed) ? parsed : createLog();
+  } catch {
+    return createLog();
+  }
+}
+
+let log = loadLog();
+
+function saveLog() {
+  try {
+    localStorage.setItem(LOG_KEY, JSON.stringify(log));
+  } catch {
+    // storage full or unavailable; the in-memory log still works
+  }
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -213,10 +253,30 @@ function renderAdvice(advice) {
   $('adv-reason').textContent = advice.reasonText;
 }
 
+function renderLog() {
+  const net = netTotal(log);
+  const netLine = $('log-net-line');
+  const hands = log.entries.length;
+  netLine.textContent = `Session net: ${net >= 0 ? '+' : ''}${formatMoney(net)} · ${hands} hand${hands === 1 ? '' : 's'}`;
+  netLine.classList.toggle('pos', net >= 0);
+  netLine.classList.toggle('neg', net < 0);
+  const list = $('log-list');
+  list.innerHTML = '';
+  for (const entry of [...log.entries].reverse()) {
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    row.textContent = formatEntryLine(entry);
+    list.appendChild(row);
+  }
+  $('log-hand').disabled = state.hole.length < 2;
+  $('pot-half').disabled = state.pot === 0;
+}
+
 function render() {
   renderSlots();
   renderPicker();
   renderTable();
+  renderLog();
 }
 
 let computeTimer = null;
@@ -260,6 +320,118 @@ $('new-hand').addEventListener('click', () => {
   syncMoneyInputs();
   render();
   scheduleCompute();
+});
+
+$('pot-bb').addEventListener('click', () => {
+  state = addChips(state, state.bigBlind);
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('pot-half').addEventListener('click', () => {
+  state = addChips(state, Math.round(state.pot / 2));
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+let pendingEntry = null;
+
+function showLogForm() {
+  $('log-form').hidden = false;
+  for (const btn of $('log-outcome').querySelectorAll('button')) {
+    btn.classList.toggle('active', btn.dataset.outcome === pendingEntry.outcome);
+  }
+  $('log-net').value = '';
+  $('log-net').classList.remove('invalid');
+}
+
+function hideLogForm() {
+  $('log-form').hidden = true;
+  pendingEntry = null;
+}
+
+$('log-hand').addEventListener('click', () => {
+  pendingEntry = {
+    ts: Date.now(),
+    location: state.presetId,
+    opponents: state.opponents,
+    mode: state.mode,
+    holeIds: [...state.hole],
+    boardIds: [...state.board],
+    street: streetOf(state.board.length) ?? 'Mid-deal',
+    adviceAction: lastResult ? lastResult.recommendation.action : 'none',
+    adviceSize: lastResult && lastResult.recommendation.size != null ? lastResult.recommendation.size : null,
+    outcome: 'won',
+    netCents: 0,
+  };
+  showLogForm();
+});
+
+for (const btn of $('log-outcome').querySelectorAll('button')) {
+  btn.addEventListener('click', () => {
+    if (!pendingEntry) return;
+    for (const b of $('log-outcome').querySelectorAll('button')) {
+      b.classList.remove('active');
+    }
+    btn.classList.add('active');
+    pendingEntry.outcome = btn.dataset.outcome;
+    const prefill = btn.dataset.outcome === 'won'
+      ? state.pot
+      : Math.max(state.toCall, state.bigBlind);
+    $('log-net').value = formatMoney(prefill);
+    $('log-net').classList.remove('invalid');
+  });
+}
+
+$('log-save').addEventListener('click', () => {
+  if (!pendingEntry) return;
+  let netCents;
+  try {
+    netCents = parseMoney($('log-net').value);
+  } catch {
+    $('log-net').classList.add('invalid');
+    return;
+  }
+  log = addEntry(log, { ...pendingEntry, netCents });
+  saveLog();
+  hideLogForm();
+  state = newHand(state);
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('log-cancel').addEventListener('click', () => {
+  hideLogForm();
+});
+
+let flashTimer = null;
+
+$('copy-log').addEventListener('click', async () => {
+  const text = exportText(log);
+  try {
+    await navigator.clipboard.writeText(text);
+    const flash = $('copy-flash');
+    flash.textContent = 'Copied!';
+    flash.hidden = false;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { flash.hidden = true; }, 1500);
+  } catch {
+    const fallback = $('log-fallback');
+    fallback.value = text;
+    fallback.hidden = false;
+    fallback.focus();
+    fallback.select();
+  }
+});
+
+$('clear-log').addEventListener('click', () => {
+  if (!window.confirm('Clear the whole session log?')) return;
+  log = clearLog();
+  saveLog();
+  render();
 });
 
 render();

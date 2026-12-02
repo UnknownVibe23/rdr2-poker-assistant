@@ -178,3 +178,38 @@
 - Alternatives: keep smaller or dimmer labels.
 - Decided-by: planner (human ruling, 2026-12-02)
 - Status: Accepted in PR #3
+
+### D-25: hand slots enlarged to 76px (amends D-22's 56px)
+- Context: human feedback at PA-03 final look.
+- Decision: hand slots enlarged to 76px (amends D-22's 56px).
+- Alternatives: keep 56px slots.
+- Decided-by: planner
+- Status: Proposed in PR #4
+
+### D-26: session log v1 — local-only
+- Context: the human wants a per-hand record of advice vs outcome with a running session net, without any cloud component.
+- Decision: session log v1 — local-only (localStorage key 'rdr2-poker-log-v1'), entry = ts/location/opponents/mode/cards/street/advice/outcome/net, log-then-auto-new-hand flow, copy export, clear behind a confirm; no cloud, no personal data.
+- Alternatives: cloud sync; file download export.
+- Decided-by: planner
+- Status: Proposed in PR #4
+
+### D-27: quick pot buttons +BB and +½ Pot
+- Context: pot entry at a real table is the most frequent fiddly input.
+- Decision: quick pot buttons +BB and +½ Pot (additive to the pot; +½ Pot disabled at pot 0).
+- Alternatives: preset pot stepper; no quick buttons.
+- Decided-by: planner
+- Status: Proposed in PR #4
+
+### D-28: session log panel layout and list styling
+- Context: the card specified the panel contents but not the arrangement or row styling.
+- Decision: Log Hand button and session net line share a top row; the inline form is a bordered strip with segmented outcome buttons, money input, Save and Cancel; entries render newest-first as EB Garamond rows with hairline #33241a separators inside a 260px scroll area; the net line uses Rye with gold #c9a227 when >= 0 and red #a31621 when < 0; the copy fallback is a readonly textarea revealed only on clipboard failure; singular '1 hand' in the net line.
+- Alternatives: oldest-first list; net line in body font.
+- Decided-by: coding-agent
+- Status: Proposed in PR #4
+
+### D-29: log line and export formatting details
+- Context: the card fixed the export shape but not sign handling, case, or pluralization details.
+- Decision: money in log lines and the export header is sign-prefixed ('+$1.80' / '-$1.20', '+-symmetric around zero); street, action and outcome render uppercase in lines; hole cards render via cardLabel joined with a single space; a shared formatEntryLine renders both the on-page rows and the export lines so they can never diverge.
+- Alternatives: reuse formatMoney without explicit '+'; separate row/export formatters.
+- Decided-by: coding-agent
+- Status: Proposed in PR #4

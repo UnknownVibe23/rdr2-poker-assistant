@@ -137,7 +137,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
+  width: 76px;
   min-width: 0;
   height: auto;
   aspect-ratio: 5 / 7;
@@ -316,6 +316,142 @@ select:focus, input[type='text']:focus {
 input.invalid {
   border: 1px solid #a31621;
   outline: 1px solid #a31621;
+}
+
+/* ---------- kbd-style quick buttons ---------- */
+
+.kbd-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  background: #0c0806;
+  border: 1px solid #6b5636;
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  font-family: 'EB Garamond', serif;
+  font-weight: 600;
+  color: #f0e6d2;
+  cursor: pointer;
+}
+
+.kbd-btn:hover:not(:disabled) {
+  border-color: #c9a227;
+  color: #c9a227;
+}
+
+.kbd-btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* ---------- session log ---------- */
+
+.log-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.log-net {
+  font-family: 'Rye', serif;
+  font-size: 1rem;
+  letter-spacing: 1px;
+}
+
+.log-net.pos {
+  color: #c9a227;
+}
+
+.log-net.neg {
+  color: #a31621;
+}
+
+.log-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid #33241a;
+  background: rgba(12, 8, 6, .35);
+}
+
+.log-form .field-label {
+  min-width: 0;
+}
+
+.seg-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.seg-buttons button {
+  min-width: 40px;
+  min-height: 34px;
+  background: #0c0806;
+  border: 1px solid #6b5636;
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  font-family: 'EB Garamond', serif;
+  font-weight: 600;
+  color: #f0e6d2;
+  cursor: pointer;
+}
+
+.seg-buttons button.active {
+  border: 1px solid #c9a227;
+  color: #c9a227;
+}
+
+.log-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 4px 0 8px;
+}
+
+.log-row {
+  font-family: 'EB Garamond', serif;
+  font-size: .92rem;
+  color: #e9dfc9;
+  padding: 4px 2px;
+  border-bottom: 1px solid #33241a;
+}
+
+.log-row:last-child {
+  border-bottom: none;
+}
+
+.log-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-flash {
+  font-style: italic;
+  color: #c9a227;
+}
+
+.log-fallback {
+  width: 100%;
+  min-height: 120px;
+  margin-top: 8px;
+  background: #0c0806;
+  border: 1px solid #6b5636;
+  border-radius: 2px;
+  color: #f0e6d2;
+  font-family: 'EB Garamond', serif;
+  font-size: .9rem;
+  padding: 6px 8px;
+}
+
+.log-note {
+  margin: 8px 0 0;
+  font-style: italic;
+  font-size: .85rem;
+  color: #a08c6d;
 }
 
 /* ---------- advice ---------- */
