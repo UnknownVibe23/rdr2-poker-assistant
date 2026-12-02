@@ -56,7 +56,7 @@
   *.test.js files recursively.
 - Alternatives: `node --test tests/*.test.js` (shell-glob dependent).
 - Decided-by: planner
-- Status: Proposed in PR #1
+- Status: Accepted in PR #1
 
 ### D-08: No personal names in repo content
 - Context: the repo is public; the human's real name must stay out
@@ -65,4 +65,4 @@
   content. Pre-existing mentions were scrubbed by planner ruling.
 - Alternatives: pseudonym or real name in docs.
 - Decided-by: planner
-- Status: Proposed in PR #1
+- Status: Accepted in PR #1
