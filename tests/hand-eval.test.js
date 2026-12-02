@@ -73,6 +73,23 @@ test('full house tiebreak is [trip, pair]; higher pair wins mirrored boards', ()
   assert.ok(compareHands(a, b) > 0);
 });
 
+test('quads kicker is the highest non-quad rank, pairs included', () => {
+  const a = bestHand(h('7h 7d 7s 7c 2c Kd Kh'));
+  assert.strictEqual(a.category, 8);
+  assert.deepStrictEqual(a.tiebreak, [7, 13]);
+  const b = bestHand(h('7h 7d 7s 7c Kh Kc Kd'));
+  assert.strictEqual(b.category, 8);
+  assert.deepStrictEqual(b.tiebreak, [7, 13]);
+});
+
+test('quads with paired side cards beats quads with lower kicker', () => {
+  const strong = bestHand(h('7h 7d 7s 7c 2c Kd Kh'));
+  const weak = bestHand(h('7c 7d 7h 7s Qc Jd 9h'));
+  assert.deepStrictEqual(weak.tiebreak, [7, 12]);
+  assert.ok(compareHands(strong, weak) > 0);
+  assert.ok(compareHands(weak, strong) < 0);
+});
+
 test('bestHand throws RangeError for 4 or 8 cards', () => {
   assert.throws(() => bestHand(h('As Ks Qs Js')), RangeError);
   assert.throws(() => bestHand(h('As Ks Qs Js Ts 2h 3c 4d')), RangeError);

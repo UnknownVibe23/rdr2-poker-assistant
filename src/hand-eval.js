@@ -70,7 +70,8 @@ function evaluate(cards) {
   const kickers = groups.filter((g) => g.count === 1).map((g) => g.rank).sort((a, b) => b - a);
 
   if (quads.length > 0) {
-    return { category: 8, tiebreak: [quads[0], ...kickers.slice(0, 1)] };
+    const kicker = Math.max(...[...rankCounts.keys()].filter((r) => r !== quads[0]));
+    return { category: 8, tiebreak: [quads[0], kicker] };
   }
   if (trips.length > 0) {
     const pairRank = trips.length >= 2 ? trips[1] : pairs[0];
