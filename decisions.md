@@ -262,3 +262,14 @@
 - Alternatives: keep +BB on the pot line; additive SB/BB buttons.
 - Decided-by: planner (human ruling)
 - Status: Accepted in PR #4
+
+### D-37: river raise-guard
+- Context: external audit (95k hands, 2026-12-03) found river
+  raises at 0.3-0.5 equity lose −255¢/decision; recommend() raised
+  on pot odds alone with no river floor.
+- Decision: recommend() requires street; on the river, raises
+  need equity ≥ 0.65, otherwise the engine calls. D-31 fold margin
+  confirmed by the same audit, unchanged.
+- Alternatives: floor 0.55 (riskier vs value), no guard (audit spew).
+- Decided-by: planner (human ruling, 2026-12-03)
+- Status: Proposed in PR #5

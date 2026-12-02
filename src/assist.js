@@ -18,7 +18,8 @@ export function assist({ holeIds, boardIds = '', opponents, pot, toCall, bigBlin
   const draws = findDraws(hole, board);
   const equity = simulateEquity({ hole, board, opponents, iterations, seed });
   const potOddsFraction = potOdds(toCall, pot);
-  const recommendation = recommend({ equity: equity.equity, toCall, pot, bigBlind, stack, mode });
+  const street = ['preflop', 'flop', 'turn', 'river'][board.length === 0 ? 0 : board.length - 2];
+  const recommendation = recommend({ equity: equity.equity, toCall, pot, bigBlind, stack, mode, street });
 
   return { hand, draws, equity, potOddsFraction, recommendation };
 }
