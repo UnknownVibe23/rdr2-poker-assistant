@@ -19,3 +19,4 @@ monitor while playing.
 
 ## Status
 - 2026-12-02: PA-01 complete (PR #1).
+- 2026-12-02: PA-02 complete (PR #2).

@@ -56,7 +56,7 @@
   *.test.js files recursively.
 - Alternatives: `node --test tests/*.test.js` (shell-glob dependent).
 - Decided-by: planner
-- Status: Proposed in PR #1
+- Status: Accepted in PR #1
 
 ### D-08: No personal names in repo content
 - Context: the repo is public; the human's real name must stay out
@@ -65,4 +65,46 @@
   content. Pre-existing mentions were scrubbed by planner ruling.
 - Alternatives: pseudonym or real name in docs.
 - Decided-by: planner
-- Status: Proposed in PR #1
+- Status: Accepted in PR #1
+
+### D-09: ES modules everywhere, zero dependencies
+- Context: PA-03 will load the engine in the browser via <script type="module">; a build step or bundler is out of scope (D-01/D-02).
+- Decision: all source and test files are pure ES modules; package.json sets "type": "module"; zero npm dependencies ever; modules stay browser-loadable without a build step.
+- Alternatives: CommonJS; bundled single file; npm test tooling.
+- Decided-by: planner
+- Status: Proposed in PR #2
+
+### D-10: v1 recommendation thresholds
+- Context: the advice engine needs fixed, reviewable cutoffs before any playtesting data exists.
+- Decision: value bands 0.65/0.45 when no bet faces us (bet 0.75/0.5 of pot, min 2 big blinds, capped at stack); facing a bet, fold below pot odds, call within pot odds + 0.10, raise 3x (min double the current bet) above that; toCall >= stack is an all-in call iff equity >= pot odds. Tuning only via later cards.
+- Alternatives: continuous sizing curve; bluff lines (rejected by D-03).
+- Decided-by: planner
+- Status: Proposed in PR #2
+
+### D-11: equity = win + tie/2 approximation
+- Context: multiway tie pots split more than two ways, so counting each tie as half a win is optimistic.
+- Decision: v1 uses equity = win + tie/2; acceptable at this scale, revisit only via a later card.
+- Alternatives: exact split-pot equity per tie coalition.
+- Decided-by: planner
+- Status: Proposed in PR #2
+
+### D-12: delivery shape = multi-file static site on Pages
+- Context: browsers block ES module imports over file://, so the engine modules must be served over HTTPS.
+- Decision: the Pages site is a small multi-file static app (index.html plus src/*.js ES modules served over HTTPS, never file://); this relaxes D-01's "one self-contained page" wording by reference; a single-file offline variant only on explicit human request. No build step, no backend, no framework.
+- Alternatives: single inlined file (kept as fallback only).
+- Decided-by: planner
+- Status: Proposed in PR #2
+
+### D-13: recommendation sizes rounded to whole chips
+- Context: chip counts are integers in RDR2; fractional bet sizes are not actionable.
+- Decision: bet/raise sizes are Math.round'ed to whole chips, then clamped to [2 * bigBlind (or 2 * toCall for raises), stack]; hitting the stack cap marks allIn.
+- Alternatives: floor; keep fractional sizes.
+- Decided-by: coding-agent
+- Status: Proposed in PR #2
+
+### D-14: draw edge cases and evaluator strictness
+- Context: the card left several draw/evaluator edge cases open.
+- Decision: ace counts as rank 1 for straight draws (A-2-3-4 is a gutshot, 2-3-4-5 is open-ended); a made straight or made flush suppresses the corresponding draw; overlapping windows are listed per raw 4-of-5 pattern (v1, board-pair interactions out of scope); findDraws accepts a 5-card board and returns [] but throws RangeError for other invalid sizes; bestHand throws RangeError outside 5-7 cards.
+- Alternatives: exact overlapping-out counting; silent empty results.
+- Decided-by: coding-agent
+- Status: Proposed in PR #2
