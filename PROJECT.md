@@ -22,3 +22,4 @@ monitor while playing.
 - 2026-12-02: PA-02 complete (PR #2).
 - 2026-12-02: PA-03 complete (PR #3).
 - 2026-12-02: PA-04 complete (PR #4).
+- 2026-12-02: PA-05 complete (PR #4).

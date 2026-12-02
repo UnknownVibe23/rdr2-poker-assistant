@@ -137,7 +137,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76px;
+  width: 88px;
   min-width: 0;
   height: auto;
   aspect-ratio: 5 / 7;
@@ -160,6 +160,14 @@ main {
 .slot.filled:hover {
   border: 1px solid #a31621;
   transform: translateY(-2px);
+}
+
+.slot[data-kind='hole'] {
+  border: 1px solid rgba(201, 162, 39, .55);
+}
+
+.slot[data-kind='board'][data-index='0'] {
+  margin-left: 14px;
 }
 
 .slot img {
@@ -367,46 +375,24 @@ input.invalid {
   color: #a31621;
 }
 
-.log-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 8px 0;
-  padding: 8px;
-  border: 1px solid #33241a;
-  background: rgba(12, 8, 6, .35);
+.move-row, .resolve-row {
+  margin-top: 10px;
 }
 
-.log-form .field-label {
-  min-width: 0;
+.move-row input {
+  width: 90px;
 }
 
-.seg-buttons {
-  display: flex;
-  gap: 6px;
+#resolve-won {
+  border-color: #c9a227;
 }
 
-.seg-buttons button {
-  min-width: 40px;
-  min-height: 34px;
-  background: #0c0806;
-  border: 1px solid #6b5636;
-  border-bottom-width: 2px;
-  border-radius: 2px;
-  font-family: 'EB Garamond', serif;
-  font-weight: 600;
-  color: #f0e6d2;
-  cursor: pointer;
-}
-
-.seg-buttons button.active {
-  border: 1px solid #c9a227;
-  color: #c9a227;
+#resolve-lost {
+  border-color: #a31621;
 }
 
 .log-list {
-  max-height: 260px;
+  max-height: 200px;
   overflow-y: auto;
   margin: 4px 0 8px;
 }
@@ -427,24 +413,6 @@ input.invalid {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.copy-flash {
-  font-style: italic;
-  color: #c9a227;
-}
-
-.log-fallback {
-  width: 100%;
-  min-height: 120px;
-  margin-top: 8px;
-  background: #0c0806;
-  border: 1px solid #6b5636;
-  border-radius: 2px;
-  color: #f0e6d2;
-  font-family: 'EB Garamond', serif;
-  font-size: .9rem;
-  padding: 6px 8px;
 }
 
 .log-note {

@@ -213,3 +213,38 @@
 - Alternatives: reuse formatMoney without explicit '+'; separate row/export formatters.
 - Decided-by: coding-agent
 - Status: Proposed in PR #4
+
+### D-30: chip tracker replaces the manual log (supersedes D-26 by reference)
+- Context: human ruling from the PA-04 branch smoke: manual log forms are tedious mid-hand; clicking an action should move chips and the session net should derive itself from stack changes.
+- Decision: chip tracker replaces the manual log (supersedes D-26 by reference — do NOT edit D-26); storage key rdr2-poker-tracker-v1; auto mini history; net = stack − session start.
+- Alternatives: keep the manual log alongside the tracker.
+- Decided-by: planner (human ruling)
+- Status: Proposed in PR #4
+
+### D-31: fold margin — fold to bets unless equity ≥ pot odds + 5%
+- Context: manager simulation (16k hands, 2026-12-02): folding to bets unless equity clears pot odds by 5% reduced losses in both modes. Range-based equity modeling is a v2 idea, not built here.
+- Decision: fold threshold when facing a bet changes from equity < p to equity < p + 0.05 at both call sites (regular and all-in); call/raise bands unchanged.
+- Alternatives: keep equity < p; larger margin.
+- Decided-by: planner
+- Status: Proposed in PR #4
+
+### D-32: hole slots visually marked; slots 88px (amends D-25)
+- Context: human feedback: the two hole slots must be visually distinct from the five community slots.
+- Decision: hole slots marked (gold frame + 14px gap before board slots); slots 88px (amends D-25).
+- Alternatives: color-only distinction; keep 76px.
+- Decided-by: planner
+- Status: Proposed in PR #4
+
+### D-33: quick pot buttons +BB and +SB+BB; +½ Pot removed (amends D-27)
+- Context: pot entry stays manual for opponents' chips; the quick buttons should mirror common preflop pot sizes.
+- Decision: quick pot buttons +BB and +SB+BB; +½ Pot removed (amends D-27). +SB+BB adds Math.round(bigBlind * 1.5), +BB adds bigBlind.
+- Alternatives: keep +½ Pot; pot-only stepper.
+- Decided-by: planner
+- Status: Proposed in PR #4
+
+### D-34: PA-05 wiring and formatting details
+- Context: the card specified behavior but not several small implementation details.
+- Decision: the Your Move and resolution rows live inside the Advice panel under the advice body; the single 'Folded / Lost' resolution button records 'lost' (the Your Move Fold button records 'folded'); a fresh or invalid stored tracker anchors a new session at the current stack on load; the board-slot gap is implemented as .slot[data-kind='board'][data-index='0'] because the card's :first-of-type selector would match the first hole slot instead; history lines use single spaces per the '#4 WON +$1.20' example, with ' · ' reserved for the net line; history list max-height 200px.
+- Alternatives: separate panel for the move row; two separate resolution buttons.
+- Decided-by: coding-agent
+- Status: Proposed in PR #4
