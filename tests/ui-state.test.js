@@ -12,8 +12,10 @@ import {
   formatMoney,
   canCompute,
   formatAdvice,
+  cardMarkup,
 } from '../src/ui-state.js';
 import { assist } from '../src/assist.js';
+import { parseCard } from '../src/cards.js';
 
 test('PRESETS exposes the five specced locations in cents', () => {
   assert.deepStrictEqual(Object.keys(PRESETS), ['camp', 'flatneck', 'valentine', 'saintdenis', 'custom']);
@@ -189,6 +191,16 @@ test('formatAdvice renders every field from a seeded assist() result', () => {
   assert.strictEqual(advice.action, 'raise');
   assert.strictEqual(advice.sizeText, 'Raise to $0.60');
   assert.strictEqual(advice.reasonText, result.recommendation.reason);
+});
+
+test('cardMarkup renders corner indices and center pip with rank and suit glyph', () => {
+  const spade = cardMarkup(parseCard('As'));
+  assert.ok(spade.includes('<span class="ix top">A<br>♠</span>'));
+  assert.ok(spade.includes('<span class="pip">♠</span>'));
+  assert.ok(spade.includes('<span class="ix bottom">A<br>♠</span>'));
+  assert.ok(cardMarkup(parseCard('Kh')).includes('♥'));
+  assert.ok(cardMarkup(parseCard('Td')).includes('♦'));
+  assert.ok(cardMarkup(parseCard('9c')).includes('<span class="ix top">9<br>♣</span>'));
 });
 
 test('formatAdvice renders pre-flop check and call variants', () => {

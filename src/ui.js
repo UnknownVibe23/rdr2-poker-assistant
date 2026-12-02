@@ -1,5 +1,5 @@
 import { assist } from './assist.js';
-import { cardLabel, parseCard } from './cards.js';
+import { parseCard } from './cards.js';
 import {
   PRESETS,
   createState,
@@ -7,6 +7,8 @@ import {
   streetOf,
   applyPreset,
   newHand,
+  setMode,
+  cardMarkup,
   parseMoney,
   formatMoney,
   canCompute,
@@ -19,7 +21,6 @@ let lastResult = null;
 const $ = (id) => document.getElementById(id);
 
 const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
-const SUIT_SYMBOLS = { s: '♠', h: '♥', d: '♦', c: '♣' };
 
 function buildPicker() {
   const picker = $('picker');
@@ -28,8 +29,8 @@ function buildPicker() {
     for (const rank of RANKS) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = rank + SUIT_SYMBOLS[suit];
       btn.dataset.cardId = rank + suit;
+      btn.innerHTML = cardMarkup(parseCard(rank + suit));
       btn.classList.add('suit-' + suit);
       btn.addEventListener('click', () => {
         state = toggleCard(state, btn.dataset.cardId);
@@ -122,7 +123,7 @@ function renderSlots() {
     slot.dataset.filled = cardId ?? '';
     if (cardId) {
       const card = parseCard(cardId);
-      slot.textContent = cardLabel(card);
+      slot.innerHTML = cardMarkup(card);
       slot.classList.add('filled');
       slot.classList.remove('suit-s', 'suit-h', 'suit-d', 'suit-c');
       slot.classList.add('suit-' + card.suit);

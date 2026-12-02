@@ -1,3 +1,13 @@
+import { formatRank } from './cards.js';
+
+const SUIT_GLYPHS = { s: '♠', h: '♥', d: '♦', c: '♣' };
+
+export function cardMarkup(card) {
+  const rank = formatRank(card.rank);
+  const glyph = SUIT_GLYPHS[card.suit] ?? '?';
+  return `<span class="ix top">${rank}<br>${glyph}</span><span class="pip">${glyph}</span><span class="ix bottom">${rank}<br>${glyph}</span>`;
+}
+
 export const PRESETS = {
   camp:      { id: 'camp',      name: 'Camp',               bigBlind: 4,   buyIn: 250 },
   flatneck:  { id: 'flatneck',  name: 'Flatneck Station',   bigBlind: 5,   buyIn: 250 },

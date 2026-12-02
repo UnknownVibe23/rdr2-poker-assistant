@@ -146,11 +146,21 @@ main {
   background: #0c0806;
   border: 1px solid #5a1a1f;
   border-radius: 5px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, .8);
   font-family: 'EB Garamond', serif;
   font-weight: 600;
   font-size: 1.3rem;
   cursor: pointer;
   user-select: none;
+}
+
+.slot::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(201, 162, 39, .45);
+  border-radius: 3px;
+  pointer-events: none;
 }
 
 .slot::after {
@@ -165,12 +175,16 @@ main {
 }
 
 .slot.filled {
-  background: linear-gradient(#efe3c8, #e2d3b3);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(120, 90, 40, .10), transparent 60%),
+    radial-gradient(circle at 70% 80%, rgba(120, 90, 40, .12), transparent 55%),
+    linear-gradient(180deg, #efe3c8, #e2d3b3);
   border: 1px solid #241a12;
   box-shadow: inset 0 0 0 1px rgba(36, 26, 18, .25), 0 2px 3px rgba(0, 0, 0, .5);
   color: #241a12;
 }
 
+.slot.filled::before,
 .slot.filled::after {
   content: none;
 }
@@ -217,10 +231,17 @@ main {
 }
 
 .picker button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 60px;
   padding: 0;
-  background: linear-gradient(#efe3c8, #e2d3b3);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(120, 90, 40, .10), transparent 60%),
+    radial-gradient(circle at 70% 80%, rgba(120, 90, 40, .12), transparent 55%),
+    linear-gradient(180deg, #efe3c8, #e2d3b3);
   border: 1px solid #241a12;
   border-radius: 5px;
   box-shadow: inset 0 0 0 1px rgba(36, 26, 18, .25), 0 2px 3px rgba(0, 0, 0, .5);
@@ -230,6 +251,31 @@ main {
   color: #241a12;
   cursor: pointer;
   transition: transform .08s ease, box-shadow .08s ease;
+}
+
+.ix {
+  position: absolute;
+  font-family: 'EB Garamond', serif;
+  font-weight: 600;
+  font-size: .58rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.ix.top {
+  top: 3px;
+  left: 3px;
+}
+
+.ix.bottom {
+  bottom: 3px;
+  right: 3px;
+  transform: rotate(180deg);
+}
+
+.pip {
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
 .picker button.suit-h, .picker button.suit-d {
