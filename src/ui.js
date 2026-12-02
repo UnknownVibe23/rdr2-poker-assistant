@@ -366,8 +366,15 @@ syncMoneyInputs();
 
 $('new-hand').addEventListener('click', doNewHand);
 
-$('pot-bb').addEventListener('click', () => {
-  state = addChips(state, state.bigBlind);
+$('to-call-sb').addEventListener('click', () => {
+  state = { ...state, toCall: Math.round(state.bigBlind / 2) };
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
+});
+
+$('to-call-bb').addEventListener('click', () => {
+  state = { ...state, toCall: state.bigBlind };
   syncMoneyInputs();
   render();
   scheduleCompute();

@@ -176,6 +176,7 @@ main {
   border-radius: 5px;
   display: block;
   pointer-events: none;
+  transform: rotate(180deg);
 }
 
 .street-label, .adv-street {
@@ -249,6 +250,7 @@ main {
   border-radius: 5px;
   display: block;
   pointer-events: none;
+  transform: rotate(180deg);
 }
 
 .picker button:not(.selected):hover:not(:disabled) {

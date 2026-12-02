@@ -248,3 +248,17 @@
 - Alternatives: separate panel for the move row; two separate resolution buttons.
 - Decided-by: coding-agent
 - Status: Proposed in PR #4
+
+### D-35: card faces displayed rotated 180°
+- Context: the human found at the live table (Firefox) that card faces render upside down; manager geometric analysis confirms every face SVG in assets/cards/ carries a negative-Y flip matrix from the mirror's re-export of the Aguilar deck. The original deck renders upright.
+- Decision: card faces displayed rotated 180°: fixed at display level (CSS rotate on card imgs in picker and slots) so the LGPL artwork files remain byte-identical and unmodified. back.svg stays as-is (CSS background, own artwork).
+- Alternatives: re-export or edit the SVG files (rejected: LGPL files stay untouched).
+- Decided-by: planner (human ruling)
+- Status: Proposed in PR #4
+
+### D-36: quick-money buttons v2 (amends D-33)
+- Context: the common live-game case is owing exactly the small or big blind; the pot line only needs the preflop-size button.
+- Decision: quick-money buttons v2 (amends D-33): To Call line gains SB/BB SET buttons (SB = round(bigBlind/2), BB = bigBlind of the current preset; they set, not add, the To Call field); pot line keeps only '+SB+BB'.
+- Alternatives: keep +BB on the pot line; additive SB/BB buttons.
+- Decided-by: planner (human ruling)
+- Status: Proposed in PR #4
