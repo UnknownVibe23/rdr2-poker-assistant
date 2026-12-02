@@ -14,6 +14,7 @@ import {
   formatAdvice,
   cardMarkup,
   setMode,
+  addChips,
 } from '../src/ui-state.js';
 import { assist } from '../src/assist.js';
 import { parseCard } from '../src/cards.js';
@@ -249,4 +250,21 @@ test('formatAdvice renders pre-flop check and call variants', () => {
   assert.strictEqual(callAdvice.action, 'call');
   assert.strictEqual(callAdvice.sizeText, 'Call $0.40');
   assert.strictEqual(callAdvice.drawsText, 'Gutshot (4 outs)');
+});
+
+test('addChips adds a non-negative safe integer to the pot without mutating state', () => {
+  const s = { ...createState('camp'), pot: 100 };
+  const next = addChips(s, 40);
+  assert.strictEqual(next.pot, 140);
+  assert.strictEqual(s.pot, 100);
+  assert.strictEqual(addChips(s, 0).pot, 100);
+  const other = { ...next, toCall: 8 };
+  assert.strictEqual(addChips(other, 5).toCall, 8);
+});
+
+test('addChips rejects negatives, fractions and unsafe integers with RangeError', () => {
+  const s = createState('camp');
+  for (const bad of [-1, -100, 1.5, '40', NaN, Infinity, 2 ** 53, null, undefined]) {
+    assert.throws(() => addChips(s, bad), RangeError, `expected RangeError for ${String(bad)}`);
+  }
 });

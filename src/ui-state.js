@@ -80,6 +80,13 @@ export function newHand(state) {
   return { ...state, hole: [], board: [], pot: 0, toCall: 0 };
 }
 
+export function addChips(state, cents) {
+  if (!Number.isSafeInteger(cents) || cents < 0) {
+    throw new RangeError(`cents must be a safe integer >= 0, got ${String(cents)}`);
+  }
+  return { ...state, pot: state.pot + cents };
+}
+
 export function parseMoney(str) {
   if (typeof str !== 'string') {
     throw new RangeError(`invalid money value: ${String(str)}`);
