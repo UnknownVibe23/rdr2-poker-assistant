@@ -87,6 +87,31 @@ export function addChips(state, cents) {
   return { ...state, pot: state.pot + cents };
 }
 
+export function chipsCall(state) {
+  if (!Number.isSafeInteger(state.toCall) || state.toCall < 0) {
+    throw new RangeError(`toCall must be a safe integer >= 0, got ${String(state.toCall)}`);
+  }
+  if (state.toCall > state.stack) {
+    throw new RangeError(`toCall ${state.toCall} exceeds stack ${state.stack}`);
+  }
+  return {
+    ...state,
+    stack: state.stack - state.toCall,
+    pot: state.pot + state.toCall,
+    toCall: 0,
+  };
+}
+
+export function chipsBet(state, amount) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new RangeError(`amount must be a safe positive integer, got ${String(amount)}`);
+  }
+  if (amount > state.stack) {
+    throw new RangeError(`amount ${amount} exceeds stack ${state.stack}`);
+  }
+  return { ...state, stack: state.stack - amount, pot: state.pot + amount };
+}
+
 export function parseMoney(str) {
   if (typeof str !== 'string') {
     throw new RangeError(`invalid money value: ${String(str)}`);

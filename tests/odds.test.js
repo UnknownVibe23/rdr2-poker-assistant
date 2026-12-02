@@ -17,12 +17,42 @@ test('fold when equity 0.2 < pot odds 0.5', () => {
   assert.match(r.reason, /Equity 20% vs 50% needed: fold\./);
 });
 
-test('call when equity 0.4 is within [1/3, 1/3+0.10)', () => {
+test('call when equity 0.4 is within [p+0.05, p+0.10) with p=1/3', () => {
   const r = recommend({ ...base, toCall: 50, pot: 100, equity: 0.4 });
   assert.strictEqual(r.action, 'call');
   assert.strictEqual(r.allIn, false);
   assert.strictEqual(r.size, null);
   assert.match(r.reason, /call\./);
+});
+
+test('fold margin: equity at exactly pot odds now folds, p+0.05 calls (normal mode)', () => {
+  const p = 100 / 200;
+  const atP = recommend({ ...base, equity: p });
+  assert.strictEqual(atP.action, 'fold', 'equity == p folds with the +0.05 margin');
+  const justBelow = recommend({ ...base, equity: p + 0.05 - 0.01 });
+  assert.strictEqual(justBelow.action, 'fold');
+  const atMargin = recommend({ ...base, equity: p + 0.05 });
+  assert.strictEqual(atMargin.action, 'call', 'equity == p+0.05 clears the fold threshold');
+  const inBand = recommend({ ...base, equity: p + 0.07 });
+  assert.strictEqual(inBand.action, 'call');
+  const above = recommend({ ...base, equity: p + 0.10 });
+  assert.strictEqual(above.action, 'raise', 'call band upper edge unchanged at p+0.10');
+});
+
+test('fold margin applies identically in rdr2 mode', () => {
+  const p = 100 / 200;
+  assert.strictEqual(recommend({ ...base, equity: p, mode: 'rdr2' }).action, 'fold');
+  assert.strictEqual(recommend({ ...base, equity: p + 0.05, mode: 'rdr2' }).action, 'call');
+});
+
+test('fold margin applies to the all-in call site: equity == p folds, p+0.05 calls all-in', () => {
+  const args = { pot: 200, toCall: 100, bigBlind: 10, stack: 100 };
+  const p = 100 / 300;
+  assert.strictEqual(recommend({ ...args, equity: p }).action, 'fold');
+  const call = recommend({ ...args, equity: p + 0.05 });
+  assert.strictEqual(call.action, 'call');
+  assert.strictEqual(call.allIn, true);
+  assert.strictEqual(recommend({ ...args, equity: p + 0.05, mode: 'rdr2' }).action, 'call');
 });
 
 test('raise when equity 0.7 >= pot odds + 0.10: size 3x toCall = 60', () => {
