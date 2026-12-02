@@ -171,3 +171,10 @@
 - Alternatives: keep information-first order; add pot quick-buttons and panel textures (deferred to PA-04 era).
 - Decided-by: planner (human ruling, 2026-12-02)
 - Status: Proposed in PR #3
+
+### D-23: suit gutter removed from the picker
+- Context: the suit glyph row labels predate the real deck faces; with real card art every card shows its own suit, so the left gutter symbols are redundant (human feedback at final look).
+- Decision: picker grid is 13 equal columns with no label gutter; suit-label markup and styles removed.
+- Alternatives: keep smaller or dimmer labels.
+- Decided-by: planner (human ruling, 2026-12-02)
+- Status: Proposed in PR #3
