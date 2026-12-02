@@ -78,7 +78,7 @@
         <label class="field-label" for="pot">Pot</label>
         <input id="pot" type="text" inputmode="decimal" autocomplete="off">
         <button type="button" id="pot-bb" class="kbd-btn" title="Add one big blind to the pot">+BB</button>
-        <button type="button" id="pot-half" class="kbd-btn" title="Add half the pot to the pot">+½ Pot</button>
+        <button type="button" id="pot-sbbb" class="kbd-btn" title="Add small blind + big blind to the pot">+SB+BB</button>
       </div>
       <div class="table-row">
         <label class="field-label" for="to-call">To Call</label>
@@ -111,35 +111,31 @@
         <div id="adv-pot" class="adv-line"></div>
         <div id="adv-reason" class="adv-reason"></div>
       </div>
+      <div class="opp-buttons move-row" id="your-move">
+        <button type="button" id="move-fold">Fold</button>
+        <button type="button" id="move-check">Check</button>
+        <button type="button" id="move-call">Call</button>
+        <input id="move-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="$0.00">
+        <button type="button" id="move-bet">Bet/Raise</button>
+      </div>
+      <div class="opp-buttons resolve-row" id="resolve-row" hidden>
+        <button type="button" id="resolve-won">Won Hand</button>
+        <button type="button" id="resolve-lost">Folded / Lost</button>
+      </div>
     </div>
   </section>
 
-  <section class="card" id="log-panel">
+  <section class="card" id="session-panel">
     <div class="inner">
-      <h2>Session Log</h2>
+      <h2>Session</h2>
       <div class="log-top">
-        <button type="button" id="log-hand" class="kbd-btn" disabled>Log Hand</button>
-        <span id="log-net-line" class="log-net">Session net: +$0.00 · 0 hands</span>
+        <span id="session-net-line" class="log-net">Session net: +$0.00 · 0 hands</span>
       </div>
-      <div id="log-form" class="log-form" hidden>
-        <div class="seg-buttons" id="log-outcome">
-          <button type="button" data-outcome="won">Won</button>
-          <button type="button" data-outcome="lost">Lost</button>
-          <button type="button" data-outcome="folded">Folded</button>
-        </div>
-        <label class="field-label" for="log-net">Net</label>
-        <input id="log-net" type="text" inputmode="decimal" autocomplete="off">
-        <button type="button" id="log-save" class="kbd-btn">Save to Log</button>
-        <button type="button" id="log-cancel" class="kbd-btn">Cancel</button>
-      </div>
-      <div id="log-list" class="log-list"></div>
+      <div id="history-list" class="log-list"></div>
       <div class="log-actions">
-        <button type="button" id="copy-log" class="kbd-btn">Copy Log</button>
-        <button type="button" id="clear-log" class="kbd-btn">Clear Log</button>
-        <span id="copy-flash" class="copy-flash" hidden></span>
+        <button type="button" id="new-session" class="kbd-btn">New Session</button>
       </div>
-      <textarea id="log-fallback" class="log-fallback" readonly hidden></textarea>
-      <div class="log-note">Log stays in this browser only.</div>
+      <div class="log-note">Chip tracker stays in your browser.</div>
     </div>
   </section>
 
@@ -147,7 +143,7 @@
 
 </main>
 
-<footer class="note footer-note">Offline Texas Hold'em odds: equity, pot odds and bet-sizing advice from Monte Carlo simulation. No game files are read. Card art: Vector Playing Cards by Chris Aguilar (LGPL 3.0). Session log stays in your browser.</footer>
+<footer class="note footer-note">Offline Texas Hold'em odds: equity, pot odds and bet-sizing advice from Monte Carlo simulation. No game files are read. Card art: Vector Playing Cards by Chris Aguilar (LGPL 3.0). Chip tracker stays in your browser.</footer>
 
 </body>
 </html>

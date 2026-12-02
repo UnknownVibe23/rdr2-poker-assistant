@@ -1,13 +1,13 @@
 import { assist } from './assist.js';
 import { parseCard } from './cards.js';
 import {
-  createLog,
-  addEntry,
-  netTotal,
-  exportText,
-  clearLog,
-  formatEntryLine,
-} from './log.js';
+  createTracker,
+  startSession,
+  startHand,
+  resolveHand,
+  sessionNet,
+  historyText,
+} from './tracker.js';
 import {
   PRESETS,
   createState,
@@ -17,6 +17,8 @@ import {
   newHand,
   setMode,
   addChips,
+  chipsCall,
+  chipsBet,
   cardMarkup,
   parseMoney,
   formatMoney,
@@ -27,34 +29,41 @@ import {
 let state = createState('camp');
 let lastResult = null;
 
-const LOG_KEY = 'rdr2-poker-log-v1';
-const ENTRY_FIELDS = ['ts', 'location', 'opponents', 'mode', 'holeIds', 'boardIds', 'street', 'adviceAction', 'adviceSize', 'outcome', 'netCents'];
+const TRACKER_KEY = 'rdr2-poker-tracker-v1';
 
-function isValidLog(value) {
+function isValidTracker(value) {
   return Boolean(value) && typeof value === 'object'
-    && Array.isArray(value.entries)
-    && typeof value.seq === 'number'
-    && value.entries.every((e) => e && typeof e === 'object' && ENTRY_FIELDS.every((f) => f in e));
+    && Array.isArray(value.history)
+    && value.history.every((e) => e && typeof e === 'object'
+      && Number.isInteger(e.id)
+      && typeof e.outcome === 'string'
+      && Number.isSafeInteger(e.net))
+    && (value.sessionStart === null || typeof value.sessionStart === 'number')
+    && (value.handStart === null || typeof value.handStart === 'number');
 }
 
-function loadLog() {
+function freshTracker() {
+  return startSession(createTracker(), state.stack);
+}
+
+function loadTracker() {
   try {
-    const raw = localStorage.getItem(LOG_KEY);
-    if (!raw) return createLog();
+    const raw = localStorage.getItem(TRACKER_KEY);
+    if (!raw) return freshTracker();
     const parsed = JSON.parse(raw);
-    return isValidLog(parsed) ? parsed : createLog();
+    return isValidTracker(parsed) ? parsed : freshTracker();
   } catch {
-    return createLog();
+    return freshTracker();
   }
 }
 
-let log = loadLog();
+let tracker = loadTracker();
 
-function saveLog() {
+function saveTracker() {
   try {
-    localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    localStorage.setItem(TRACKER_KEY, JSON.stringify(tracker));
   } catch {
-    // storage full or unavailable; the in-memory log still works
+    // storage full or unavailable; the in-memory tracker still works
   }
 }
 
@@ -93,6 +102,8 @@ function buildLocationSelect() {
   select.value = state.presetId;
   select.addEventListener('change', () => {
     state = applyPreset(state, select.value);
+    tracker = startSession(tracker, state.stack);
+    saveTracker();
     syncMoneyInputs();
     render();
     scheduleCompute();
@@ -253,30 +264,53 @@ function renderAdvice(advice) {
   $('adv-reason').textContent = advice.reasonText;
 }
 
-function renderLog() {
-  const net = netTotal(log);
-  const netLine = $('log-net-line');
-  const hands = log.entries.length;
+function renderMove() {
+  const callBtn = $('move-call');
+  if (state.toCall > 0 && state.toCall <= state.stack) {
+    callBtn.disabled = false;
+    callBtn.textContent = `Call ${formatMoney(state.toCall)}`;
+  } else {
+    callBtn.disabled = true;
+    callBtn.textContent = state.toCall > state.stack ? 'All-In' : 'Call';
+  }
+  const rec = lastResult ? lastResult.recommendation : null;
+  $('move-bet').textContent = rec && rec.action === 'raise' ? 'Raise' : rec && rec.action === 'bet' ? 'Bet' : 'Bet/Raise';
+  let amount = null;
+  try {
+    amount = parseMoney($('move-amount').value);
+  } catch {
+    amount = null;
+  }
+  $('move-bet').disabled = amount === null || amount <= 0 || amount > state.stack;
+  $('resolve-row').hidden = state.hole.length === 0;
+}
+
+function renderTracker() {
+  const net = sessionNet(tracker, state.stack);
+  const netLine = $('session-net-line');
+  const hands = tracker.history.length;
   netLine.textContent = `Session net: ${net >= 0 ? '+' : ''}${formatMoney(net)} · ${hands} hand${hands === 1 ? '' : 's'}`;
   netLine.classList.toggle('pos', net >= 0);
   netLine.classList.toggle('neg', net < 0);
-  const list = $('log-list');
+  const list = $('history-list');
   list.innerHTML = '';
-  for (const entry of [...log.entries].reverse()) {
-    const row = document.createElement('div');
-    row.className = 'log-row';
-    row.textContent = formatEntryLine(entry);
-    list.appendChild(row);
+  const text = historyText(tracker);
+  if (text) {
+    for (const line of text.split('\n')) {
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      row.textContent = line;
+      list.appendChild(row);
+    }
   }
-  $('log-hand').disabled = state.hole.length < 2;
-  $('pot-half').disabled = state.pot === 0;
 }
 
 function render() {
   renderSlots();
   renderPicker();
   renderTable();
-  renderLog();
+  renderMove();
+  renderTracker();
 }
 
 let computeTimer = null;
@@ -290,6 +324,7 @@ function compute() {
   if (!canCompute(state)) {
     lastResult = null;
     renderAdviceIdle();
+    renderMove();
     return;
   }
   lastResult = assist({
@@ -305,6 +340,20 @@ function compute() {
     mode: state.mode,
   });
   renderAdvice(formatAdvice(lastResult, { boardCount: state.board.length, toCall: state.toCall }));
+  if (lastResult.recommendation.size != null) {
+    $('move-amount').value = formatMoney(lastResult.recommendation.size);
+    $('move-amount').classList.remove('invalid');
+  }
+  renderMove();
+}
+
+function doNewHand() {
+  state = newHand(state);
+  tracker = startHand(tracker, state.stack);
+  saveTracker();
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
 }
 
 buildPicker();
@@ -315,12 +364,7 @@ wireMoneyInputs();
 wireSlots();
 syncMoneyInputs();
 
-$('new-hand').addEventListener('click', () => {
-  state = newHand(state);
-  syncMoneyInputs();
-  render();
-  scheduleCompute();
-});
+$('new-hand').addEventListener('click', doNewHand);
 
 $('pot-bb').addEventListener('click', () => {
   state = addChips(state, state.bigBlind);
@@ -329,108 +373,74 @@ $('pot-bb').addEventListener('click', () => {
   scheduleCompute();
 });
 
-$('pot-half').addEventListener('click', () => {
-  state = addChips(state, Math.round(state.pot / 2));
+$('pot-sbbb').addEventListener('click', () => {
+  state = addChips(state, Math.round(state.bigBlind * 1.5));
   syncMoneyInputs();
   render();
   scheduleCompute();
 });
 
-let pendingEntry = null;
-
-function showLogForm() {
-  $('log-form').hidden = false;
-  for (const btn of $('log-outcome').querySelectorAll('button')) {
-    btn.classList.toggle('active', btn.dataset.outcome === pendingEntry.outcome);
-  }
-  $('log-net').value = '';
-  $('log-net').classList.remove('invalid');
-}
-
-function hideLogForm() {
-  $('log-form').hidden = true;
-  pendingEntry = null;
-}
-
-$('log-hand').addEventListener('click', () => {
-  pendingEntry = {
-    ts: Date.now(),
-    location: state.presetId,
-    opponents: state.opponents,
-    mode: state.mode,
-    holeIds: [...state.hole],
-    boardIds: [...state.board],
-    street: streetOf(state.board.length) ?? 'Mid-deal',
-    adviceAction: lastResult ? lastResult.recommendation.action : 'none',
-    adviceSize: lastResult && lastResult.recommendation.size != null ? lastResult.recommendation.size : null,
-    outcome: 'won',
-    netCents: 0,
-  };
-  showLogForm();
+$('move-fold').addEventListener('click', () => {
+  tracker = resolveHand(tracker, 'folded', state.stack);
+  saveTracker();
+  doNewHand();
 });
 
-for (const btn of $('log-outcome').querySelectorAll('button')) {
-  btn.addEventListener('click', () => {
-    if (!pendingEntry) return;
-    for (const b of $('log-outcome').querySelectorAll('button')) {
-      b.classList.remove('active');
-    }
-    btn.classList.add('active');
-    pendingEntry.outcome = btn.dataset.outcome;
-    const prefill = btn.dataset.outcome === 'won'
-      ? state.pot
-      : Math.max(state.toCall, state.bigBlind);
-    $('log-net').value = formatMoney(prefill);
-    $('log-net').classList.remove('invalid');
-  });
-}
+$('move-check').addEventListener('click', () => {
+  render();
+  scheduleCompute();
+});
 
-$('log-save').addEventListener('click', () => {
-  if (!pendingEntry) return;
-  let netCents;
+$('move-call').addEventListener('click', () => {
   try {
-    netCents = parseMoney($('log-net').value);
+    state = chipsCall(state);
   } catch {
-    $('log-net').classList.add('invalid');
     return;
   }
-  log = addEntry(log, { ...pendingEntry, netCents });
-  saveLog();
-  hideLogForm();
-  state = newHand(state);
   syncMoneyInputs();
   render();
   scheduleCompute();
 });
 
-$('log-cancel').addEventListener('click', () => {
-  hideLogForm();
-});
-
-let flashTimer = null;
-
-$('copy-log').addEventListener('click', async () => {
-  const text = exportText(log);
+$('move-bet').addEventListener('click', () => {
+  let amount;
   try {
-    await navigator.clipboard.writeText(text);
-    const flash = $('copy-flash');
-    flash.textContent = 'Copied!';
-    flash.hidden = false;
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => { flash.hidden = true; }, 1500);
+    amount = parseMoney($('move-amount').value);
   } catch {
-    const fallback = $('log-fallback');
-    fallback.value = text;
-    fallback.hidden = false;
-    fallback.focus();
-    fallback.select();
+    $('move-amount').classList.add('invalid');
+    return;
   }
+  try {
+    state = chipsBet(state, amount);
+  } catch {
+    $('move-amount').classList.add('invalid');
+    return;
+  }
+  $('move-amount').classList.remove('invalid');
+  syncMoneyInputs();
+  render();
+  scheduleCompute();
 });
 
-$('clear-log').addEventListener('click', () => {
-  if (!window.confirm('Clear the whole session log?')) return;
-  log = clearLog();
-  saveLog();
+$('move-amount').addEventListener('input', renderMove);
+
+$('resolve-won').addEventListener('click', () => {
+  state = { ...state, stack: state.stack + state.pot, pot: 0, toCall: 0 };
+  tracker = resolveHand(tracker, 'won', state.stack);
+  saveTracker();
+  doNewHand();
+});
+
+$('resolve-lost').addEventListener('click', () => {
+  tracker = resolveHand(tracker, 'lost', state.stack);
+  saveTracker();
+  doNewHand();
+});
+
+$('new-session').addEventListener('click', () => {
+  if (!window.confirm('Start a new session?')) return;
+  tracker = startSession(tracker, state.stack);
+  saveTracker();
   render();
 });
 
