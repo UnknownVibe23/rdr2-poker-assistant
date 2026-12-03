@@ -184,81 +184,92 @@
 - Decision: hand slots enlarged to 76px (amends D-22's 56px).
 - Alternatives: keep 56px slots.
 - Decided-by: planner
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-26: session log v1 — local-only
 - Context: the human wants a per-hand record of advice vs outcome with a running session net, without any cloud component.
 - Decision: session log v1 — local-only (localStorage key 'rdr2-poker-log-v1'), entry = ts/location/opponents/mode/cards/street/advice/outcome/net, log-then-auto-new-hand flow, copy export, clear behind a confirm; no cloud, no personal data.
 - Alternatives: cloud sync; file download export.
 - Decided-by: planner
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-27: quick pot buttons +BB and +½ Pot
 - Context: pot entry at a real table is the most frequent fiddly input.
 - Decision: quick pot buttons +BB and +½ Pot (additive to the pot; +½ Pot disabled at pot 0).
 - Alternatives: preset pot stepper; no quick buttons.
 - Decided-by: planner
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-28: session log panel layout and list styling
 - Context: the card specified the panel contents but not the arrangement or row styling.
 - Decision: Log Hand button and session net line share a top row; the inline form is a bordered strip with segmented outcome buttons, money input, Save and Cancel; entries render newest-first as EB Garamond rows with hairline #33241a separators inside a 260px scroll area; the net line uses Rye with gold #c9a227 when >= 0 and red #a31621 when < 0; the copy fallback is a readonly textarea revealed only on clipboard failure; singular '1 hand' in the net line.
 - Alternatives: oldest-first list; net line in body font.
 - Decided-by: coding-agent
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-29: log line and export formatting details
 - Context: the card fixed the export shape but not sign handling, case, or pluralization details.
 - Decision: money in log lines and the export header is sign-prefixed ('+$1.80' / '-$1.20', '+-symmetric around zero); street, action and outcome render uppercase in lines; hole cards render via cardLabel joined with a single space; a shared formatEntryLine renders both the on-page rows and the export lines so they can never diverge.
 - Alternatives: reuse formatMoney without explicit '+'; separate row/export formatters.
 - Decided-by: coding-agent
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-30: chip tracker replaces the manual log (supersedes D-26 by reference)
 - Context: human ruling from the PA-04 branch smoke: manual log forms are tedious mid-hand; clicking an action should move chips and the session net should derive itself from stack changes.
 - Decision: chip tracker replaces the manual log (supersedes D-26 by reference — do NOT edit D-26); storage key rdr2-poker-tracker-v1; auto mini history; net = stack − session start.
 - Alternatives: keep the manual log alongside the tracker.
 - Decided-by: planner (human ruling)
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-31: fold margin — fold to bets unless equity ≥ pot odds + 5%
 - Context: manager simulation (16k hands, 2026-12-02): folding to bets unless equity clears pot odds by 5% reduced losses in both modes. Range-based equity modeling is a v2 idea, not built here.
 - Decision: fold threshold when facing a bet changes from equity < p to equity < p + 0.05 at both call sites (regular and all-in); call/raise bands unchanged.
 - Alternatives: keep equity < p; larger margin.
 - Decided-by: planner
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-32: hole slots visually marked; slots 88px (amends D-25)
 - Context: human feedback: the two hole slots must be visually distinct from the five community slots.
 - Decision: hole slots marked (gold frame + 14px gap before board slots); slots 88px (amends D-25).
 - Alternatives: color-only distinction; keep 76px.
 - Decided-by: planner
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-33: quick pot buttons +BB and +SB+BB; +½ Pot removed (amends D-27)
 - Context: pot entry stays manual for opponents' chips; the quick buttons should mirror common preflop pot sizes.
 - Decision: quick pot buttons +BB and +SB+BB; +½ Pot removed (amends D-27). +SB+BB adds Math.round(bigBlind * 1.5), +BB adds bigBlind.
 - Alternatives: keep +½ Pot; pot-only stepper.
 - Decided-by: planner
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-34: PA-05 wiring and formatting details
 - Context: the card specified behavior but not several small implementation details.
 - Decision: the Your Move and resolution rows live inside the Advice panel under the advice body; the single 'Folded / Lost' resolution button records 'lost' (the Your Move Fold button records 'folded'); a fresh or invalid stored tracker anchors a new session at the current stack on load; the board-slot gap is implemented as .slot[data-kind='board'][data-index='0'] because the card's :first-of-type selector would match the first hole slot instead; history lines use single spaces per the '#4 WON +$1.20' example, with ' · ' reserved for the net line; history list max-height 200px.
 - Alternatives: separate panel for the move row; two separate resolution buttons.
 - Decided-by: coding-agent
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-35: card faces displayed rotated 180°
 - Context: the human found at the live table (Firefox) that card faces render upside down; manager geometric analysis confirms every face SVG in assets/cards/ carries a negative-Y flip matrix from the mirror's re-export of the Aguilar deck. The original deck renders upright.
 - Decision: card faces displayed rotated 180°: fixed at display level (CSS rotate on card imgs in picker and slots) so the LGPL artwork files remain byte-identical and unmodified. back.svg stays as-is (CSS background, own artwork).
 - Alternatives: re-export or edit the SVG files (rejected: LGPL files stay untouched).
 - Decided-by: planner (human ruling)
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
 
 ### D-36: quick-money buttons v2 (amends D-33)
 - Context: the common live-game case is owing exactly the small or big blind; the pot line only needs the preflop-size button.
 - Decision: quick-money buttons v2 (amends D-33): To Call line gains SB/BB SET buttons (SB = round(bigBlind/2), BB = bigBlind of the current preset; they set, not add, the To Call field); pot line keeps only '+SB+BB'.
 - Alternatives: keep +BB on the pot line; additive SB/BB buttons.
 - Decided-by: planner (human ruling)
-- Status: Proposed in PR #4
+- Status: Accepted in PR #4
+
+### D-37: river raise-guard
+- Context: external audit (95k hands, 2026-12-03) found river
+  raises at 0.3-0.5 equity lose −255¢/decision; recommend() raised
+  on pot odds alone with no river floor.
+- Decision: recommend() requires street; on the river, raises
+  need equity ≥ 0.65, otherwise the engine calls. D-31 fold margin
+  confirmed by the same audit, unchanged.
+- Alternatives: floor 0.55 (riskier vs value), no guard (audit spew).
+- Decided-by: planner (human ruling, 2026-12-03)
+- Status: Proposed in PR #5

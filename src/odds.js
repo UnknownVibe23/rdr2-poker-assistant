@@ -14,12 +14,18 @@ function reason(equity, required, action, extra = '') {
 }
 
 const FOLD_MARGIN = 0.05;
+const RIVER_RAISE_FLOOR = 0.65;
+
+const STREETS = ['preflop', 'flop', 'turn', 'river'];
 
 const RDR2_BET_NOTE = ' NPCs call big bets with worse hands.';
 const RDR2_FOLD_NOTE = ' NPC raises mean real strength.';
 const RDR2_ALLIN_CALL_NOTE = ' NPCs rarely fold with a hand.';
 
-export function recommend({ equity, toCall, pot, bigBlind, stack, mode = 'normal' }) {
+export function recommend({ equity, toCall, pot, bigBlind, stack, mode = 'normal', street }) {
+  if (!STREETS.includes(street)) {
+    throw new RangeError(`street must be one of ${STREETS.join(', ')}, got ${String(street)}`);
+  }
   if (!(bigBlind > 0)) {
     throw new RangeError('bigBlind must be positive');
   }
@@ -61,8 +67,9 @@ export function recommend({ equity, toCall, pot, bigBlind, stack, mode = 'normal
   if (equity < p + FOLD_MARGIN) {
     return { action: 'fold', allIn: false, size: null, reason: reason(equity, p, 'fold', rdr2 ? RDR2_FOLD_NOTE : '') };
   }
-  if (equity < p + 0.1) {
-    return { action: 'call', allIn: false, size: null, reason: reason(equity, p, 'call') };
+  if (equity < p + 0.1 || (street === 'river' && equity < RIVER_RAISE_FLOOR)) {
+    const riverGuard = street === 'river' && equity < RIVER_RAISE_FLOOR;
+    return { action: 'call', allIn: false, size: null, reason: reason(equity, p, 'call') + (riverGuard ? ' River raises need a strong hand.' : '') };
   }
   const size = rdr2 && equity >= 0.80
     ? Math.min(Math.max(3 * toCall, Math.round(1.5 * pot)), stack)

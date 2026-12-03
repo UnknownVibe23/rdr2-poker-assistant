@@ -62,6 +62,25 @@ test('assist accepts comma-separated ids and validates hole count', () => {
   assert.throws(() => assist({ holeIds: 'As', boardIds: '', opponents: 1, pot: 10, toCall: 0, bigBlind: 10, stack: 100 }), RangeError);
 });
 
+test('river end-to-end: small bet with ~0.40 equity calls instead of raising', () => {
+  const result = assist({
+    holeIds: '7c 2d',
+    boardIds: '8h 9d Tc Jh Qs',
+    opponents: 1,
+    pot: 100,
+    toCall: 20,
+    bigBlind: 10,
+    stack: 1000,
+    iterations: 2000,
+    seed: 11,
+  });
+  assert.ok(result.equity.equity > 0.35 && result.equity.equity < 0.45, `equity ${result.equity.equity}`);
+  assert.strictEqual(result.recommendation.action, 'call');
+  assert.strictEqual(result.recommendation.allIn, false);
+  assert.strictEqual(result.recommendation.size, null);
+  assert.match(result.recommendation.reason, /River raises need a strong hand\./);
+});
+
 test('mode changes the recommendation for identical inputs', () => {
   const args = {
     holeIds: 'As Ks',
